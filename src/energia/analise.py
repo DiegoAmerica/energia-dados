@@ -57,6 +57,19 @@ def tarifas(**filtros) -> pd.DataFrame:
     return t.reset_index(drop=True)
 
 
+def tarifas_mensais(**filtros) -> pd.DataFrame:
+    """Base mensal com pro rata (uma linha por mês; reajuste no meio do mês = média
+    ponderada pelos dias). filtros: distribuidora, classe_tensao, mod_tarifaria, tipo_tarifa,
+    ano_mes (valor único ou lista)."""
+    t = db.ler_tabela("tarifas_mensal")
+    t = _tipos(t, datas=["data_inicio", "data_fim"], nums=VALORES)
+    for col, val in filtros.items():
+        if val is None:
+            continue
+        t = t[t[col].isin(val if isinstance(val, (list, tuple, set)) else [val])]
+    return t.reset_index(drop=True)
+
+
 def tarifas_vigentes(em: str | date | None = None, **filtros) -> pd.DataFrame:
     """Tarifas vigentes numa data (padrão: hoje)."""
     dia = pd.Timestamp(em or date.today())

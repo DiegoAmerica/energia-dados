@@ -48,6 +48,28 @@ tarifas = Table(
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
+# Base mensal com pro rata (mesmo formato da TARIFAS_MENSAL do extrator_aneel).
+# Derivada de `tarifas`: refeita a cada carga semanal.
+tarifas_mensal = Table(
+    "tarifas_mensal", metadata,
+    Column("distribuidora", String(60), primary_key=True),
+    Column("classe_tensao", String(10), primary_key=True),
+    Column("mod_tarifaria", String(20), primary_key=True),
+    Column("tipo_tarifa", String(10), primary_key=True),
+    Column("ano_mes", String(7), primary_key=True),          # AAAA-MM
+    Column("data_inicio", Date, nullable=False),             # 1º dia coberto no mês
+    Column("data_fim", Date, nullable=False),                # último dia coberto no mês
+    Column("dias_vigentes", SmallInteger, nullable=False),
+    Column("dem_p", Numeric(12, 4)),
+    Column("dem_fp", Numeric(12, 4)),
+    Column("tusd_encargos_p", Numeric(12, 4)),
+    Column("tusd_encargos_fp", Numeric(12, 4)),
+    Column("te_p", Numeric(12, 4)),
+    Column("te_fp", Numeric(12, 4)),
+    Column("reativa", Numeric(12, 4)),
+    Column("atualizado_em", DateTime, nullable=False, default=_agora),
+)
+
 # Distribuidora -> UF / submercado. Alimentada pela ETL de tarifas a partir de
 # data/distribuidoras_uf.csv (+ ajustes manuais). Usada pelo mapa e pelas análises.
 distribuidoras = Table(

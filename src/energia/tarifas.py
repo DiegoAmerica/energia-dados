@@ -165,24 +165,81 @@ def gerar_base(df_bruto: pd.DataFrame) -> pd.DataFrame:
 
 
 def expandir_mensal(t: pd.DataFrame) -> pd.DataFrame:
-    """Quebra cada vigência por mês (ANO_MES + DIAS_VIGENTES), como a TARIFAS_MENSAL.
+    """Base MENSAL com pro rata — mesma regra do expandir_mensal do extrator_aneel.
 
+    Uma linha por distribuidora × classe × modalidade × tipo × ANO_MES. Quando há reajuste
+    no meio do mês, cada componente vira a média PONDERADA PELOS DIAS de cada tarifa:
+
+        valor_mes = Σ(valor_vigência × dias no mês) / Σ(dias)
+
+    DATA_INICIO/DATA_FIM = primeiro/último dia coberto no mês; DIAS_VIGENTES = soma dos dias.
+    Valores com 4 casas, como na TARIFAS_MENSAL.
+
+    Diferença do original: componente vazio (ex.: demanda de ponta na Verde) é ignorado na
+    média em vez de contar como 0; se o mês inteiro não tem o componente, fica NULL.
     Aceita colunas em maiúsculas (saída da ETL) ou minúsculas (lidas do banco).
     """
     maiusc = "DATA_INICIO" in t.columns
-    ini, fim = ("DATA_INICIO", "DATA_FIM") if maiusc else ("data_inicio", "data_fim")
-    t = t.copy()
-    t[ini] = pd.to_datetime(t[ini])
-    t[fim] = pd.to_datetime(t[fim])
+    if not maiusc:
+        t = t.rename(columns=str.upper)
+    cols_valor = [c for c in COLS_VALOR if c in t.columns]
+    t = t.dropna(subset=["DATA_INICIO", "DATA_FIM"]).copy()
+    t["DATA_INICIO"] = pd.to_datetime(t["DATA_INICIO"])
+    t["DATA_FIM"] = pd.to_datetime(t["DATA_FIM"])
+    t = t[t["DATA_FIM"] >= t["DATA_INICIO"]]
+    if t.empty:
+        return pd.DataFrame(columns=COLS_ID + ["ANO_MES", "DATA_INICIO", "DATA_FIM", "DIAS_VIGENTES"] + cols_valor)
+
+    # 1) fatias: cada vigência recortada em cada mês que ela toca
     t["_mes"] = [pd.date_range(a.to_period("M").to_timestamp(), b, freq="MS")
-                 for a, b in zip(t[ini], t[fim])]
-    m = t.explode("_mes").dropna(subset=["_mes"])
-    fim_mes = m["_mes"] + pd.offsets.MonthEnd(0)
-    m[ini] = m[ini].where(m[ini] > m["_mes"], m["_mes"])
-    m[fim] = m[fim].where(m[fim] < fim_mes, fim_mes)
-    m["ANO_MES" if maiusc else "ano_mes"] = m["_mes"].dt.strftime("%Y-%m")
-    m["DIAS_VIGENTES" if maiusc else "dias_vigentes"] = (m[fim] - m[ini]).dt.days + 1
-    return m.drop(columns="_mes").reset_index(drop=True)
+                 for a, b in zip(t["DATA_INICIO"], t["DATA_FIM"])]
+    f = t.explode("_mes").dropna(subset=["_mes"])
+    fim_mes = f["_mes"] + pd.offsets.MonthEnd(0)
+    f["_INI"] = f["DATA_INICIO"].where(f["DATA_INICIO"] > f["_mes"], f["_mes"])
+    f["_FIM"] = f["DATA_FIM"].where(f["DATA_FIM"] < fim_mes, fim_mes)
+    f["_DIAS"] = (f["_FIM"] - f["_INI"]).dt.days + 1
+    f = f[f["_DIAS"] > 0]
+    f["ANO_MES"] = f["_mes"].dt.strftime("%Y-%m")
+
+    # 2) média ponderada pelos dias (só sobre os dias em que o componente existe)
+    for c in cols_valor:
+        v = pd.to_numeric(f[c], errors="coerce").astype(float)
+        f[c + "_w"] = v * f["_DIAS"]
+        f[c + "_d"] = f["_DIAS"].where(v.notna(), 0)
+    chave = COLS_ID + ["ANO_MES"]
+    ag = (f.groupby(chave, sort=False, dropna=False)
+            .agg(DATA_INICIO=("_INI", "min"), DATA_FIM=("_FIM", "max"), DIAS_VIGENTES=("_DIAS", "sum"),
+                 **{c + "_w": (c + "_w", "sum") for c in cols_valor},
+                 **{c + "_d": (c + "_d", "sum") for c in cols_valor})
+            .reset_index())
+    for c in cols_valor:
+        ag[c] = (ag[c + "_w"] / ag[c + "_d"].where(ag[c + "_d"] > 0)).round(4)
+        ag = ag.drop(columns=[c + "_w", c + "_d"])
+
+    out = ag[COLS_ID + ["ANO_MES", "DATA_INICIO", "DATA_FIM", "DIAS_VIGENTES"] + cols_valor]
+    out = out.sort_values(["DISTRIBUIDORA", "CLASSE_TENSAO", "MOD_TARIFARIA", "TIPO_TARIFA", "ANO_MES"])
+    out = out.reset_index(drop=True)
+    return out if maiusc else out.rename(columns=str.lower)
+
+
+def gerar_mensal_do_banco(engine=None) -> pd.DataFrame:
+    """Lê a tabela tarifas inteira e gera a base mensal (pro rata)."""
+    return expandir_mensal(db.ler_tabela("tarifas", engine))
+
+
+def carregar_mensal(mensal: pd.DataFrame, engine=None) -> int:
+    """Upsert em tarifas_mensal e remove meses que deixaram de existir (base derivada)."""
+    engine = engine or db.get_engine()
+    df = mensal.rename(columns=str.lower).copy()
+    df["data_inicio"] = pd.to_datetime(df["data_inicio"]).dt.date
+    df["data_fim"] = pd.to_datetime(df["data_fim"]).dt.date
+    df["dias_vigentes"] = df["dias_vigentes"].astype(int)
+    marco = db._agora()                       # tudo que o upsert tocar fica com data maior
+    n = db.upsert(db.tarifas_mensal, df, engine, lote=1000)
+    if len(df):
+        with engine.begin() as conn:
+            conn.execute(delete(db.tarifas_mensal).where(db.tarifas_mensal.c.atualizado_em < marco))
+    return n
 
 
 # ====================================================================== 5. carga
@@ -214,24 +271,28 @@ def executar(limpar_orfaos: bool = False, excel: str | None = None,
     """Pipeline completo. `arquivo_bruto` (csv/parquet) permite rodar sem internet."""
     db.criar_tabelas()
     with db.RegistroExecucao("tarifas") as log:
-        print(">> [1/4] Baixando tarifas da ANEEL...")
+        print(">> [1/5] Baixando tarifas da ANEEL...")
         if arquivo_bruto:
             bruto = (pd.read_parquet(arquivo_bruto) if arquivo_bruto.endswith(".parquet")
                      else pd.read_csv(arquivo_bruto, sep=None, engine="python"))
         else:
             bruto = baixar()
 
-        print(">> [2/4] Transformando e consolidando...")
+        print(">> [2/5] Transformando e consolidando...")
         base = gerar_base(bruto)
         print(f"   {len(base)} linhas ({(base['TIPO_TARIFA'] == 'APE').sum()} APE)")
         if excel:
             base.to_excel(excel, index=False)
             print(f"   prévia salva em {excel}")
 
-        print(">> [3/4] Upsert em tarifas...")
+        print(">> [3/5] Upsert em tarifas...")
         log.linhas = carregar(base, limpar_orfaos=limpar_orfaos)
 
-        print(">> [4/4] Atualizando distribuidoras (UF / submercado)...")
+        print(">> [4/5] Base mensal com pro rata (tarifas_mensal)...")
+        n_m = carregar_mensal(gerar_mensal_do_banco())
+        print(f"   {n_m} linhas mês a mês")
+
+        print(">> [5/5] Atualizando distribuidoras (UF / submercado)...")
         sem_uf = distribuidoras.atualizar(base["DISTRIBUIDORA"].unique())
         if sem_uf:
             log.mensagem = f"sem UF: {', '.join(sem_uf)}"

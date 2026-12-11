@@ -67,11 +67,35 @@ def test_executar_completo_e_mapa_por_uf(engine, tmp_path):
     assert log.iloc[-1].status == "ok"
 
 
-def test_expansao_mensal():
+def test_expansao_mensal_pro_rata():
     base = tarifas.gerar_base(bruto_aneel())
-    m = tarifas.expandir_mensal(base[base.DISTRIBUIDORA == "CEMIG-D"].head(1))
-    assert m.ANO_MES.iloc[0] == "2025-05" and m.DIAS_VIGENTES.iloc[0] == 4
-    assert m.DIAS_VIGENTES.sum() == (pd.Timestamp("2026-05-27") - pd.Timestamp("2025-05-28")).days + 1
+    azul = base[(base.DISTRIBUIDORA == "CEMIG-D") & (base.MOD_TARIFARIA == "Azul") & (base.TIPO_TARIFA == "-")]
+    m = tarifas.expandir_mensal(azul)
+    # uma linha por mês (sem duplicar o mês do reajuste)
+    assert not m.duplicated(["ANO_MES"]).any()
+    primeiro = m.iloc[0]
+    assert primeiro.ANO_MES == "2025-05" and primeiro.DIAS_VIGENTES == 4
+    # maio/2026: 27 dias a 40,00 (DEM_P antigo) + 4 dias a 42,00 (reajuste em 28/05)
+    maio = m[m.ANO_MES == "2026-05"].iloc[0]
+    assert maio.DIAS_VIGENTES == 31
+    assert maio.DEM_P == round((27 * 40.0 + 4 * 42.0) / 31, 4)
+    assert str(maio.DATA_INICIO.date()) == "2026-05-01" and str(maio.DATA_FIM.date()) == "2026-05-31"
+    # Verde não tem demanda de ponta: fica vazio, não vira zero
+    verde = base[(base.DISTRIBUIDORA == "CEMIG-D") & (base.MOD_TARIFARIA == "Verde") & (base.TIPO_TARIFA == "-")]
+    assert tarifas.expandir_mensal(verde).DEM_P.isna().all()
+
+
+def test_mensal_gravado_no_banco(engine, tmp_path):
+    arq = tmp_path / "bruto.csv"
+    bruto_aneel().to_csv(arq, index=False, sep=";")
+    tarifas.executar(arquivo_bruto=str(arq))
+    m = db.ler_tabela("tarifas_mensal")
+    assert len(m) and not m.duplicated(["distribuidora", "classe_tensao", "mod_tarifaria", "tipo_tarifa", "ano_mes"]).any()
+    tarifas.executar(arquivo_bruto=str(arq))          # refazer não duplica
+    assert len(db.ler_tabela("tarifas_mensal")) == len(m)
+    from energia import analise
+    a = analise.tarifas_mensais(distribuidora="CEMIG-D", ano_mes="2026-05", mod_tarifaria="Azul", tipo_tarifa="-")
+    assert len(a) == 1 and a.dem_p.iloc[0] == round((27 * 40.0 + 4 * 42.0) / 31, 4)
 
 
 def test_regras_uf():

@@ -104,6 +104,10 @@ Mudou isto:
   também períodos separados por outro reajuste);
 - valor que não existe (ex.: demanda de ponta na Verde) fica **NULL** em vez de 0,
   para não puxar médias para baixo;
+- a base **mensal com pro rata** (`tarifas_mensal`) é refeita a cada carga, com a mesma regra
+  do `expandir_mensal`: uma linha por mês; se o reajuste cai no meio do mês, cada componente é a
+  média ponderada pelos dias de cada tarifa (`DIAS_VIGENTES` = dias cobertos). Em Python:
+  `analise.tarifas_mensais(distribuidora="CEMIG-D", ano_mes="2026-05")`;
 - `--limpar-orfaos` remove linhas que a ANEEL deixou de publicar. Se a carga vier com
   menos de 80% das linhas, a limpeza é cancelada.
 
