@@ -58,7 +58,8 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
     dist ? listarReajustes(hojeBR(), undefined, dist) : Promise.resolve([]),
     listarBandeiras().catch(() => []),
   ]);
-  const bandeiraMes = bandeiras.find((b) => b.competencia === `${hojeBR().slice(0, 7)}-01`);
+  // bandeira do mês; se a ANEEL ainda não publicou, a última disponível
+  const bandeiraMes = [...bandeiras].reverse().find((b) => b.competencia <= `${hojeBR().slice(0, 7)}-01`);
   const infoDist = opcoesDist.find((o) => o.sigla === dist);
   const rotuloDist = (o: { sigla: string; nome: string | null; uf: string | null }) =>
     `${o.nome && !o.nome.startsWith("Cooperativa") && o.nome !== o.sigla ? o.nome : o.sigla}${o.uf ? ` · ${o.uf}` : ""}`;

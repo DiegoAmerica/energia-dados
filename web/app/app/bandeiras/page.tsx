@@ -109,7 +109,8 @@ export default async function PaginaBandeiras({ searchParams }: {
         </div>
         {!vigente && (
           <p className="relative mt-3 text-xs text-muted">
-            A ANEEL ainda não publicou a bandeira de {mesExtenso(mesAtual)}; ela costuma sair na última sexta-feira do mês anterior.
+            A bandeira de {mesExtenso(mesAtual)} ainda não entrou nos dados abertos da ANEEL. A atualização é diária
+            e ela aparece aqui assim que for publicada.
           </p>
         )}
       </section>
