@@ -53,9 +53,11 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
         )}
       </section>
 
-      <section className="cartao p-3">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <section className="cartao p-3 lg:sticky lg:top-20">
         <h2 className="px-1 font-semibold">Média mensal</h2>
         <PldMensal dados={mensal} subs={[...SUBMERCADOS]} />
+        <p className="px-1 text-xs text-gray-400">Arraste a barra para ver outros períodos.</p>
       </section>
 
       <section className="cartao space-y-3 p-4">
@@ -86,6 +88,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
           <p className="text-sm text-gray-500">Sem dados horários para esse mês.</p>
         )}
       </section>
+      </div>
     </div>
   );
 }

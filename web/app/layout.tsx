@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR">
       <body className="min-h-dvh antialiased">
         <Nav />
-        <main className="mx-auto max-w-5xl px-4 pb-28 pt-4 md:pb-10 md:pt-6">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 pb-28 pt-4 md:pb-10 md:pt-6">{children}</main>
       </body>
     </html>
   );

@@ -69,7 +69,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
         <>
           <section>
             <p className="rotulo mb-2">Melhor preço por produto</p>
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:px-0">
+            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:px-0 lg:grid-cols-6">
               {produtos.map((p) => {
                 const ord = melhor(p);
                 const top = ord[0];
@@ -119,14 +119,15 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
             <p className="mt-2 text-xs text-gray-400">Em verde, o menor preço do produto.</p>
           </section>
 
-          <section id="evolucao" className="cartao scroll-mt-4 p-3">
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <section id="evolucao" className="cartao scroll-mt-20 p-3">
             <h2 className="px-1 font-semibold">Evolução · {produto}</h2>
             <GraficoPrecos dados={historico} pldRef={pldRef} />
           </section>
 
-          <section className="cartao p-4">
+          <section className="cartao p-4 lg:flex lg:max-h-[420px] lg:flex-col">
             <h2 className="mb-2 font-semibold">Cotações recentes</h2>
-            <ul className="divide-y divide-gray-100 text-sm">
+            <ul className="divide-y divide-gray-100 text-sm lg:overflow-y-auto lg:pr-1">
               {[...lista].reverse().slice(0, 30).map((c, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-3 py-2">
                   <div className="min-w-0">
@@ -141,6 +142,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
               ))}
             </ul>
           </section>
+          </div>
         </>
       )}
     </div>

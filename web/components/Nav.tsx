@@ -22,7 +22,7 @@ export default function Nav() {
     <>
       {/* topo (desktop) */}
       <header className="sticky top-0 z-20 hidden border-b border-black/5 bg-white/80 backdrop-blur md:block">
-        <div className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
           <span className="flex items-center gap-2 font-semibold">
             <span className="text-marca">⚡</span> Energia · Dados
           </span>

@@ -60,6 +60,10 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
   const semUf = lista.filter((l) => !l.uf).length;
   const maxValor = Math.max(...porUf.map((d) => d.valor), 1);
 
+  const linkUf = (u?: string) =>
+    `?${new URLSearchParams(u ? { ...cleanSp(sp), uf: u } : cleanSp(sp, ["uf"]))}#distribuidoras`;
+  const linkComp = (c: string) => `?${new URLSearchParams({ ...cleanSp(sp), comp: c })}#distribuidoras`;
+
   return (
     <div className="space-y-4">
       <div>
@@ -69,7 +73,8 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
         </p>
       </div>
 
-      <details className="cartao group p-4 [&_summary::-webkit-details-marker]:hidden">
+      {/* celular: filtros recolhidos */}
+      <details className="cartao group p-4 md:hidden [&_summary::-webkit-details-marker]:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between">
           <span className="font-semibold">Filtros</span>
           <span className="truncate pl-3 text-sm text-gray-500">
@@ -78,6 +83,8 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
         </summary>
         <div className="mt-4"><Filtros campos={campos} /></div>
       </details>
+      {/* desktop: filtros sempre abertos */}
+      <section className="cartao hidden p-4 md:block"><Filtros campos={campos} /></section>
 
       {!porUf.length ? (
         <Vazio titulo={`${rotulo} não se aplica a ${classe} ${mod}`}
@@ -90,21 +97,23 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
             <Kpi rotulo="Menor" valor={num(porUf.at(-1)!.valor)} sub={porUf.at(-1)!.uf} />
           </div>
 
-          <section className="cartao p-2">
-            <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf} />
-            <p className="px-2 pb-2 text-center text-xs text-gray-400">
-              Toque num estado para ver as distribuidoras · {unidade} · fonte ANEEL
-            </p>
-          </section>
+          {/* mapa + ranking: empilhados no celular, lado a lado no desktop */}
+          <div className="grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <section className="cartao p-2">
+              <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf} />
+              <p className="px-2 pb-2 text-center text-xs text-gray-400">
+                <span className="md:hidden">Toque</span><span className="hidden md:inline">Clique</span> num estado
+                para ver as distribuidoras · {unidade} · fonte ANEEL
+              </p>
+            </section>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <section className="cartao p-4">
+            <section className="cartao flex flex-col p-4 md:max-h-[680px]">
               <h2 className="mb-3 font-semibold">Ranking dos estados</h2>
-              <ol className="space-y-1.5">
+              <ol className="space-y-1.5 md:overflow-y-auto md:pr-1">
                 {porUf.map((d, i) => (
                   <li key={d.uf}>
-                    <a href={`?${new URLSearchParams({ ...cleanSp(sp), uf: d.uf })}#distribuidoras`}
-                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 ${d.uf === uf ? "bg-amber-50" : ""}`}>
+                    <a href={linkUf(d.uf)}
+                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-gray-50 ${d.uf === uf ? "bg-amber-50" : ""}`}>
                       <span className="w-5 text-right text-xs text-gray-400 num">{i + 1}</span>
                       <span className="w-7 text-sm font-semibold">{d.uf}</span>
                       <span className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
@@ -116,46 +125,90 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
                 ))}
               </ol>
             </section>
-
-            <section id="distribuidoras" className="cartao scroll-mt-4 p-4">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="font-semibold">
-                  Distribuidoras{uf ? ` · ${uf}` : ""} <span className="text-sm font-normal text-gray-400">({lista.length})</span>
-                </h2>
-                {uf && <a href={`?${new URLSearchParams(cleanSp(sp, ["uf"]))}`} className="text-sm text-marca-escura">ver todas</a>}
-              </div>
-              <ul className="divide-y divide-gray-100">
-                {lista.map((l) => (
-                  <li key={l.distribuidora} className="py-2.5">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{l.nome ?? l.distribuidora}</p>
-                        <p className="text-xs text-gray-400">
-                          {l.distribuidora} · {l.uf ?? "sem UF"} · {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
-                        </p>
-                      </div>
-                      <p className="shrink-0 text-lg font-semibold num">{num(l[comp])}</p>
-                    </div>
-                    <details className="mt-1 text-xs text-gray-500">
-                      <summary className="cursor-pointer select-none">todos os componentes</summary>
-                      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
-                        {Object.entries(COMPONENTES).map(([k, v]) => (
-                          <div key={k} className="flex justify-between">
-                            <dt>{v.rotulo}</dt><dd className="num">{num(l[k as Componente])}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-              {semUf > 0 && (
-                <p className="mt-2 text-xs text-amber-700">
-                  {semUf} distribuidora(s) sem UF ficam fora do mapa — preencha data/distribuidoras_uf_manual.csv.
-                </p>
-              )}
-            </section>
           </div>
+
+          <section id="distribuidoras" className="cartao scroll-mt-20 p-4">
+            <div className="mb-3 flex items-baseline justify-between">
+              <h2 className="font-semibold">
+                Distribuidoras{uf ? ` · ${uf}` : ""} <span className="text-sm font-normal text-gray-400">({lista.length})</span>
+              </h2>
+              {uf && <a href={linkUf()} className="text-sm text-marca-escura">ver todas</a>}
+            </div>
+
+            {/* celular: cartões */}
+            <ul className="divide-y divide-gray-100 md:hidden">
+              {lista.map((l) => (
+                <li key={l.distribuidora} className="py-2.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{l.nome ?? l.distribuidora}</p>
+                      <p className="text-xs text-gray-400">
+                        {l.distribuidora} · {l.uf ?? "sem UF"} · {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-lg font-semibold num">{num(l[comp])}</p>
+                  </div>
+                  <details className="mt-1 text-xs text-gray-500">
+                    <summary className="cursor-pointer select-none">todos os componentes</summary>
+                    <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
+                      {Object.entries(COMPONENTES).map(([k, v]) => (
+                        <div key={k} className="flex justify-between">
+                          <dt>{v.rotulo}</dt><dd className="num">{num(l[k as Componente])}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                </li>
+              ))}
+            </ul>
+
+            {/* desktop: tabela com todos os componentes; clicar no cabeçalho ordena e troca o mapa */}
+            <div className="hidden max-h-[560px] overflow-auto md:block">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 z-10 bg-white text-xs text-gray-500">
+                  <tr className="border-b border-gray-100">
+                    <th className="py-2 pr-3 text-left font-medium">Distribuidora</th>
+                    <th className="px-2 py-2 text-left font-medium">UF</th>
+                    <th className="px-2 py-2 text-left font-medium">Vigência</th>
+                    {Object.entries(COMPONENTES).map(([k, v]) => (
+                      <th key={k} className="px-2 py-2 text-right font-medium">
+                        <a href={linkComp(k)} title={`Ordenar e colorir o mapa por ${v.rotulo}`}
+                           className={`whitespace-nowrap hover:text-gray-900 ${k === comp ? "text-gray-900 underline decoration-marca decoration-2 underline-offset-4" : ""}`}>
+                          {v.rotulo}{k === comp ? " ↓" : ""}
+                        </a>
+                        <span className="block text-[10px] font-normal text-gray-400">{v.unidade}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {lista.map((l) => (
+                    <tr key={l.distribuidora} className="hover:bg-gray-50">
+                      <td className="py-2 pr-3">
+                        <p className="font-medium">{l.nome ?? l.distribuidora}</p>
+                        <p className="text-xs text-gray-400">{l.distribuidora}</p>
+                      </td>
+                      <td className="px-2 py-2">{l.uf ?? <span className="text-amber-700">—</span>}</td>
+                      <td className="whitespace-nowrap px-2 py-2 text-xs text-gray-500">
+                        {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
+                      </td>
+                      {Object.keys(COMPONENTES).map((k) => (
+                        <td key={k} className={`px-2 py-2 text-right num ${k === comp ? "font-semibold" : "text-gray-600"}`}>
+                          {num(l[k as Componente])}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {semUf > 0 && (
+              <p className="mt-2 text-xs text-amber-700">
+                {semUf} distribuidora(s) sem UF ficam fora do mapa — preencha data/distribuidoras_uf_manual.csv.
+              </p>
+            )}
+          </section>
         </>
       )}
     </div>

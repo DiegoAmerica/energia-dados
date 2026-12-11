@@ -17,10 +17,12 @@ import { useEffect, useRef } from "react";
 
 /** Wrapper mínimo do ECharts: recebe a `option` pronta e cuida de resize/limpeza. */
 export default function Grafico({
-  option, altura = 300, aoClicar, mapa,
+  option, altura = 300, classe, aoClicar, mapa,
 }: {
   option: EChartsOption;
   altura?: number;
+  /** classes Tailwind de altura (ex.: "h-[420px] md:h-[600px]"); substitui `altura` */
+  classe?: string;
   aoClicar?: (nome: string) => void;
   mapa?: { nome: string; url: string };
 }) {
@@ -49,5 +51,5 @@ export default function Grafico({
     return () => { ro.disconnect(); chart.current?.dispose(); chart.current = null; };
   }, []);
 
-  return <div ref={ref} style={{ height: altura }} className="w-full" />;
+  return <div ref={ref} style={classe ? undefined : { height: altura }} className={`w-full ${classe ?? ""}`} />;
 }

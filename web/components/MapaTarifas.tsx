@@ -78,5 +78,5 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
     };
   }, [dados, unidade, ufSelecionada]);
 
-  return <Grafico option={option} altura={420} mapa={MAPA} aoClicar={aoClicar} />;
+  return <Grafico option={option} classe="h-[420px] md:h-[600px]" mapa={MAPA} aoClicar={aoClicar} />;
 }
