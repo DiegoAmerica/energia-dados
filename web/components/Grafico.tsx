@@ -13,9 +13,25 @@ echarts.use([
   BarChart, HeatmapChart, LineChart, MapChart, DataZoomComponent, GridComponent,
   LegendComponent, MarkLineComponent, TooltipComponent, VisualMapComponent, CanvasRenderer,
 ]);
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** Wrapper mínimo do ECharts: recebe a `option` pronta e cuida de resize/limpeza. */
+/** Troca strings "var(--x)" pelo valor atual da variável CSS (tema claro/escuro). */
+function resolverCores<T>(valor: T, el: Element): T {
+  const estilo = getComputedStyle(el);
+  const visitar = (v: unknown): unknown => {
+    if (typeof v === "string" && v.startsWith("var(")) {
+      return estilo.getPropertyValue(v.slice(4, -1).trim()).trim() || v;
+    }
+    if (Array.isArray(v)) return v.map(visitar);
+    if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visitar(x)]));
+    }
+    return v;                                  // funções (formatters) passam intactas
+  };
+  return visitar(valor) as T;
+}
+
 export default function Grafico({
   option, altura = 300, classe, aoClicar, mapa,
 }: {
@@ -28,6 +44,14 @@ export default function Grafico({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.EChartsType | null>(null);
+  const [tema, setTema] = useState(0);
+
+  // redesenha quando o usuário troca o tema
+  useEffect(() => {
+    const ao = () => setTema((t) => t + 1);
+    window.addEventListener("tema", ao);
+    return () => window.removeEventListener("tema", ao);
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -38,12 +62,12 @@ export default function Grafico({
       }
       if (!vivo || !ref.current) return;
       chart.current ??= echarts.init(ref.current, undefined, { renderer: "canvas" });
-      chart.current.setOption(option, true);
+      chart.current.setOption(resolverCores(option, ref.current), true);
       chart.current.off("click");
       if (aoClicar) chart.current.on("click", (p) => { if (p.name) aoClicar(String(p.name)); });
     })();
     return () => { vivo = false; };
-  }, [option, aoClicar, mapa]);
+  }, [option, aoClicar, mapa, tema]);
 
   useEffect(() => {
     const ro = new ResizeObserver(() => chart.current?.resize());

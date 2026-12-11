@@ -31,12 +31,12 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
       tooltip: {
         trigger: "item",
         confine: true,
-        backgroundColor: "#0e1420", borderColor: "rgba(255,255,255,.1)", textStyle: { color: "#eef2f8" },
+        backgroundColor: "var(--g-tooltip)", borderColor: "var(--g-tooltip-borda)", textStyle: { color: "var(--g-tooltip-texto)" },
         formatter: (p) => {
           const d = porUf[(p as { name: string }).name];
           if (!d) return `${(p as { name: string }).name}: sem dado`;
           return `<b>${d.uf}</b> · ${num(d.valor)} ${unidade}<br/>` +
-            `<span style="color:#8a93a6">mín ${num(d.minimo)} · máx ${num(d.maximo)} · ${d.n} distrib.</span>`;
+            `<span style="opacity:.7">mín ${num(d.minimo)} · máx ${num(d.maximo)} · ${d.n} distrib.</span>`;
         },
       },
       visualMap: {
@@ -49,7 +49,7 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
         itemWidth: 10,
         itemHeight: 160,
         text: [num(Math.max(...valores), 0), num(Math.min(...valores), 0)],
-        textStyle: { color: "#8a93a6", fontSize: 11 },
+        textStyle: { color: "var(--g-eixo)", fontSize: 11 },
         inRange: { color: ["#0d2a52", "#174a8c", "#2a6fc9", "#3987e5", "#22d3ee", "#a5f3fc"] },
       },
       series: [{
@@ -62,14 +62,14 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
         label: {
           show: true,
           fontSize: 9,
-          color: "#eef2f8", textShadowColor: "rgba(0,0,0,.6)", textShadowBlur: 3,
+          color: "#ffffff", textShadowColor: "rgba(0,0,0,.45)", textShadowBlur: 3,
           formatter: (p) => {
             const d = porUf[(p as { name: string }).name];
             if (!d) return "";
             return PEQUENOS.has(d.uf) ? "" : `${d.uf}\n${num(d.valor, 0)}`;
           },
         },
-        itemStyle: { borderColor: "#05070d", borderWidth: 0.8, areaColor: "#1a2232" },
+        itemStyle: { borderColor: "var(--g-mapa-borda)", borderWidth: 0.8, areaColor: "var(--g-mapa-vazio)" },
         emphasis: { label: { show: true, color: "#031220", textShadowBlur: 0 }, itemStyle: { areaColor: "#f5b544" } },
         data: dados.map((d) => ({
           name: d.uf,

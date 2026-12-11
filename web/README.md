@@ -6,13 +6,31 @@ Site mobile-first que lê as mesmas tabelas que as ETLs em Python gravam.
 |---|---|
 | `/` | home pública (apresentação, com números reais de ANEEL e CCEE) |
 | `/login`, `/solicitar-acesso` | entrada e pedido de acesso |
-| `/app` | mapa de tarifas por UF, ranking e tabela de distribuidoras |
+| `/app` | mapa de tarifas por UF, ranking, tabela de distribuidoras e filtro por distribuidora (todas as classes vigentes + histórico) |
+| `/app/reajustes` | data prevista do próximo reajuste (aniversário) de cada distribuidora, seguir e avisos no celular |
 | `/app/pld` | PLD por submercado, média mensal, perfil horário e mapa de calor |
 | `/app/precos` | melhor preço por produto, fornecedor × produto e evolução |
 | `/app/admin` | (só admin) aprovar, bloquear, promover e criar usuários; histórico de acessos |
 | `/app/conta` | dados da conta e troca de senha |
 
 Os filtros ficam na URL, então qualquer tela pode ser salva ou compartilhada como link.
+
+## Tema claro
+
+Botão sol/lua no topo do painel. A escolha fica num cookie (`tema`) por aparelho. A home e o login
+continuam sempre escuros. As cores vêm de variáveis CSS em `app/globals.css` (`[data-tema="claro"]`),
+inclusive as dos gráficos: escreva `"var(--g-eixo)"` nas opções do ECharts que o `Grafico` resolve.
+
+## Avisos de reajuste (Web Push)
+
+- Em `/app/reajustes`, cada usuário segue distribuidoras (🔔) e liga os avisos no aparelho.
+  No iPhone, só funciona com o app instalado (Compartilhar → Adicionar à Tela de Início).
+- Todo dia às 08:17 a Vercel chama `/api/cron/aniversarios` (`vercel.json`), que avisa
+  **7 dias antes, na véspera e no dia** do reajuste. Cada aviso sai uma única vez
+  (`energia.notificacoes_enviadas`, `sql/003_notificacoes.sql`).
+- Data prevista = início da próxima vigência, se a ANEEL já publicou; senão, fim da vigência atual + 1 dia.
+- Variáveis: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (mailto:) e `CRON_SECRET`.
+  Gerar chaves: `npx web-push generate-vapid-keys`.
 
 ## Acesso
 

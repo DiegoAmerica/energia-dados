@@ -10,14 +10,14 @@ const rs = (v: number | null) => (v == null ? "—" : `R$ ${num(v)}`);
 export default function TabelaPrecos({ t }: { t: TabelaSub }) {
   return (
     <section className="cartao overflow-hidden">
-      <h3 className="bg-gradient-to-r from-azul to-ciano px-4 py-2 text-center text-sm font-bold tracking-wide text-[#031220]">
+      <h3 className="bg-gradient-to-r from-azul to-ciano px-4 py-2 text-center text-sm font-bold tracking-wide text-sobre-grad">
         {(NOME_SUB[t.submercado] ?? t.submercado).toUpperCase()} (R$/MWh)
       </h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-max text-[13px]">
           <thead>
-            <tr className="bg-white/[.06] text-xs">
-              <th className="sticky left-0 bg-[#111826] px-2.5 py-2 text-left font-semibold">Ano</th>
+            <tr className="bg-[var(--surface-2)] text-xs">
+              <th className="sticky left-0 bg-solido-2 px-2.5 py-2 text-left font-semibold">Ano</th>
               {t.colunas.map((c) => (
                 <th key={c.tipo} className="px-2.5 py-2 text-right font-semibold leading-tight">
                   {(NOME_TIPO[c.tipo] ?? c.tipo).replace("Incentivada ", "Incent. ")}
@@ -26,17 +26,17 @@ export default function TabelaPrecos({ t }: { t: TabelaSub }) {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5">
+          <tbody className="divide-y divide-[var(--line)]">
             {t.anos.map((ano, i) => (
-              <tr key={ano} className="hover:bg-white/[.03]">
-                <td className="sticky left-0 bg-[#0b111c] px-2.5 py-2 font-medium num">{ano}</td>
+              <tr key={ano} className="hover:bg-[var(--surface-2)]">
+                <td className="sticky left-0 bg-solido px-2.5 py-2 font-medium num">{ano}</td>
                 {t.colunas.map((c) => (
                   <td key={c.tipo} className="px-2.5 py-2 text-right num">{rs(c.anos[i])}</td>
                 ))}
               </tr>
             ))}
-            <tr className="bg-white/[.04] font-semibold">
-              <td className="sticky left-0 bg-[#141c2b] px-2.5 py-2">Média</td>
+            <tr className="bg-[var(--surface-2)] font-semibold">
+              <td className="sticky left-0 bg-solido-3 px-2.5 py-2">Média</td>
               {t.colunas.map((c) => (
                 <td key={c.tipo} className="px-2.5 py-2 text-right num">
                   {rs(c.media)}

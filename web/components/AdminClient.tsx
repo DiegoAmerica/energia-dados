@@ -64,9 +64,9 @@ export function GraficoAcessos({ dados }: { dados: { dia: string; usuarios: numb
     grid: { left: 30, right: 8, top: 10, bottom: 24 },
     tooltip: { trigger: "axis", confine: true },
     xAxis: { type: "category", data: dados.map((d) => `${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}`),
-             axisLabel: { fontSize: 10, color: "#8a93a6" }, axisLine: { lineStyle: { color: "rgba(255,255,255,.15)" } } },
-    yAxis: { type: "value", minInterval: 1, axisLabel: { fontSize: 10, color: "#8a93a6" },
-             splitLine: { lineStyle: { color: "rgba(255,255,255,.06)" } } },
+             axisLabel: { fontSize: 10, color: "var(--g-eixo)" }, axisLine: { lineStyle: { color: "var(--g-linha)" } } },
+    yAxis: { type: "value", minInterval: 1, axisLabel: { fontSize: 10, color: "var(--g-eixo)" },
+             splitLine: { lineStyle: { color: "var(--g-grade)" } } },
     series: [{
       name: "Usuários", type: "bar", data: dados.map((d) => d.usuarios), barMaxWidth: 14,
       itemStyle: { borderRadius: [4, 4, 0, 0], color: { type: "linear", x: 0, y: 0, x2: 0, y2: 1,

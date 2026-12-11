@@ -19,7 +19,76 @@
   --amber: #f5b544;
   --pos: #4ade80;
   --neg: #f87171;
+
+  /* superfícies sólidas (células fixas de tabela, cabeçalhos) e barras */
+  --solido: #0b111c;
+  --solido-2: #111826;
+  --solido-3: #141c2b;
+  --barra: rgba(5, 7, 13, 0.72);
+  --barra-baixo: rgba(5, 7, 13, 0.86);
+  --sobre-grad: #031220;            /* texto sobre degradê azul/ciano */
+  --fundo-app:
+    radial-gradient(60rem 40rem at -10% -15%, rgba(57, 135, 229, 0.22), transparent 60%),
+    radial-gradient(50rem 40rem at 110% -5%, rgba(144, 133, 233, 0.14), transparent 60%),
+    radial-gradient(40rem 30rem at 50% 115%, rgba(34, 211, 238, 0.08), transparent 60%),
+    #05070d;
+
+  /* gráficos (lidos pelo componente Grafico) */
+  --g-eixo: #8a93a6;
+  --g-linha: rgba(255, 255, 255, 0.15);
+  --g-grade: rgba(255, 255, 255, 0.06);
+  --g-tooltip: #0e1420;
+  --g-tooltip-borda: rgba(255, 255, 255, 0.1);
+  --g-tooltip-texto: #eef2f8;
+  --g-legenda: #b8c0d0;
+  --g-mapa-borda: #05070d;
+  --g-mapa-vazio: #1a2232;
+  --g-mapa-rotulo: #eef2f8;
 }
+
+/* ---------- tema claro (só dentro do painel: #tema-raiz[data-tema="claro"]) ---------- */
+[data-tema="claro"] {
+  color-scheme: light;
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: rgba(15, 23, 42, 0.05);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.95);
+  --line: rgba(15, 23, 42, 0.10);
+  --text: #0b1220;
+  --text-2: #3a4558;
+  --muted: #687184;
+  --blue: #2a6fd6;
+  --blue-2: #1d5fc4;
+  --cyan: #0e8fb0;
+  --violet: #6d5fd6;
+  --amber: #b45309;
+  --pos: #15803d;
+  --neg: #dc2626;
+  --solido: #ffffff;
+  --solido-2: #eef2f8;
+  --solido-3: #e6ecf5;
+  --barra: rgba(255, 255, 255, 0.82);
+  --barra-baixo: rgba(255, 255, 255, 0.92);
+  --sobre-grad: #ffffff;
+  --fundo-app:
+    radial-gradient(60rem 40rem at -10% -15%, rgba(57, 135, 229, 0.14), transparent 60%),
+    radial-gradient(50rem 40rem at 110% -5%, rgba(34, 211, 238, 0.10), transparent 60%),
+    #f3f5f9;
+  --g-eixo: #5b6578;
+  --g-linha: rgba(15, 23, 42, 0.2);
+  --g-grade: rgba(15, 23, 42, 0.07);
+  --g-tooltip: #ffffff;
+  --g-tooltip-borda: rgba(15, 23, 42, 0.12);
+  --g-tooltip-texto: #0b1220;
+  --g-legenda: #3a4558;
+  --g-mapa-borda: #ffffff;
+  --g-mapa-vazio: #e3e8f0;
+  --g-mapa-rotulo: #0b1220;
+}
+[data-tema="claro"] .cartao { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 12px 30px -18px rgba(15, 23, 42, 0.25); }
+
+.tema-fundo { background: var(--fundo-app); background-attachment: fixed; color: var(--text); }
 
 @theme inline {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -36,6 +105,10 @@
   --color-ambar: var(--amber);
   --color-pos: var(--pos);
   --color-neg: var(--neg);
+  --color-solido: var(--solido);
+  --color-solido-2: var(--solido-2);
+  --color-solido-3: var(--solido-3);
+  --color-sobre-grad: var(--sobre-grad);
 }
 
 html { -webkit-tap-highlight-color: transparent; }
@@ -64,7 +137,7 @@ body {
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition hover:brightness-110 disabled:cursor-default disabled:opacity-60;
     background: linear-gradient(100deg, var(--blue), var(--cyan));
-    color: #031220;
+    color: var(--sobre-grad);
     box-shadow: 0 8px 22px -12px rgba(57, 135, 229, 0.9);
   }
   .btn-ghost {
@@ -87,7 +160,7 @@ body {
   .entrada::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 
   .chip { @apply shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition; border-color: var(--line); background: var(--glass); color: var(--text-2); }
-  .chip-ativo { border-color: transparent; color: #031220; background: linear-gradient(100deg, var(--blue-2), var(--cyan)); }
+  .chip-ativo { border-color: transparent; color: var(--sobre-grad); background: linear-gradient(100deg, var(--blue-2), var(--cyan)); }
 
   .tag { @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium; border-color: var(--line); background: var(--surface-2); color: var(--text-2); }
 

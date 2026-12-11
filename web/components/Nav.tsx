@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { LogoMarca } from "./Logo";
 
@@ -18,7 +19,30 @@ function Icone({ d }: { d: string }) {
   );
 }
 
-export default function Nav({ nome, admin }: { nome: string; admin: boolean }) {
+function BotaoTema({ inicial }: { inicial: "claro" | "escuro" }) {
+  const [tema, setTema] = useState(inicial);
+  function trocar() {
+    const novo = tema === "claro" ? "escuro" : "claro";
+    document.getElementById("tema-raiz")?.setAttribute("data-tema", novo);
+    document.cookie = `tema=${novo}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    setTema(novo);
+    window.dispatchEvent(new Event("tema"));          // gráficos se redesenham
+  }
+  const claro = tema === "claro";
+  return (
+    <button type="button" onClick={trocar} title={claro ? "Usar tema escuro" : "Usar tema claro"}
+      aria-label={claro ? "Usar tema escuro" : "Usar tema claro"}
+      className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition hover:bg-[var(--surface-2)] hover:text-ink">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+        {claro
+          ? <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+          : <path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7l1.4-1.4M4.9 19.1l1.4-1.4m0-11.4L4.9 4.9m14.2 14.2l-1.4-1.4M12 17a5 5 0 100-10 5 5 0 000 10z" />}
+      </svg>
+    </button>
+  );
+}
+
+export default function Nav({ nome, admin, temaInicial }: { nome: string; admin: boolean; temaInicial: "claro" | "escuro" }) {
   const rota = usePathname();
   const itens = [
     { href: "/app", rotulo: "Tarifas", icone: ICONES.tarifas },
@@ -26,12 +50,13 @@ export default function Nav({ nome, admin }: { nome: string; admin: boolean }) {
     { href: "/app/precos", rotulo: "Preços", icone: ICONES.precos },
     ...(admin ? [{ href: "/app/admin", rotulo: "Admin", icone: ICONES.admin }] : []),
   ];
-  const ativo = (href: string) => (href === "/app" ? rota === "/app" : rota.startsWith(href));
+  const ativo = (href: string) =>
+    href === "/app" ? rota === "/app" || rota.startsWith("/app/reajustes") : rota.startsWith(href);
   const primeiroNome = nome.split(" ")[0];
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-[#05070d]/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-line bg-[var(--barra)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
           {/* um só logo (dois SVGs com o mesmo gradiente se atrapalham quando um está oculto) */}
           <Link href="/app" className="inline-flex items-center gap-2.5">
@@ -42,15 +67,16 @@ export default function Nav({ nome, admin }: { nome: string; admin: boolean }) {
             {itens.map((i) => (
               <Link key={i.href} href={i.href} prefetch={false}
                 className={`rounded-lg px-3 py-1.5 text-sm transition ${ativo(i.href)
-                  ? "bg-white/10 text-ink" : "text-muted hover:bg-white/5 hover:text-ink"}`}>
+                  ? "bg-[var(--surface-2)] text-ink" : "text-muted hover:bg-[var(--surface-2)] hover:text-ink"}`}>
                 {i.rotulo}
               </Link>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <BotaoTema inicial={temaInicial} />
             <Link href="/app/conta" prefetch={false} title="Minha conta"
-              className={`flex items-center gap-2 rounded-full border border-line px-1.5 py-1 text-sm transition hover:bg-white/5 ${rota === "/app/conta" ? "bg-white/10" : ""}`}>
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-azul to-ciano text-xs font-bold text-[#031220]">
+              className={`flex items-center gap-2 rounded-full border border-line px-1.5 py-1 text-sm transition hover:bg-[var(--surface-2)] ${rota === "/app/conta" ? "bg-[var(--surface-2)]" : ""}`}>
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-azul to-ciano text-xs font-bold text-sobre-grad">
                 {primeiroNome.slice(0, 1).toUpperCase() || "?"}
               </span>
               <span className="hidden pr-1.5 sm:inline">{primeiroNome}</span>
@@ -61,7 +87,7 @@ export default function Nav({ nome, admin }: { nome: string; admin: boolean }) {
       </header>
 
       {/* barra inferior (celular) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#05070d]/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--barra-baixo)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <div className={`grid ${admin ? "grid-cols-4" : "grid-cols-3"}`}>
           {itens.map((i) => (
             <Link key={i.href} href={i.href} prefetch={false}

@@ -1,10 +1,15 @@
+import AbasTarifas from "@/components/AbasTarifas";
 import Filtros, { type CampoFiltro } from "@/components/Filtros";
+import GraficoHistorico from "@/components/GraficoHistorico";
 import MapaTarifas from "@/components/MapaTarifas";
 import { Kpi, Vazio } from "@/components/ui";
 import {
   COMPONENTES, ESTATISTICAS, dataBR, hojeBR, num, type Componente, type Estatistica,
 } from "@/lib/format";
 import { combosVigentes, distribuidorasVigentes, tarifaPorUF } from "@/lib/queries";
+import {
+  distribuidorasComTarifa, historicoDistribuidora, listarReajustes, tarifasDaDistribuidora,
+} from "@/lib/queries-reajustes";
 
 import { exigirUsuario } from "@/lib/auth";
 
@@ -40,12 +45,22 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
   const { rotulo, unidade } = COMPONENTES[comp];
 
   const filtro = { dia, tipo, classe, mod, comp };
-  const [porUf, lista] = await Promise.all([
+  const opcoesDist = await distribuidorasComTarifa();
+  const dist = sp.dist && opcoesDist.some((o) => o.sigla === sp.dist) ? sp.dist : "";
+  const [porUf, lista, daDist, historico, reaj] = await Promise.all([
     tarifaPorUF(filtro, est),
     distribuidorasVigentes(filtro, uf),
+    dist ? tarifasDaDistribuidora(dist, dia, tipo) : Promise.resolve([]),
+    dist ? historicoDistribuidora(dist, classe, mod, tipo, comp) : Promise.resolve([]),
+    dist ? listarReajustes(hojeBR(), undefined, dist) : Promise.resolve([]),
   ]);
+  const infoDist = opcoesDist.find((o) => o.sigla === dist);
+  const rotuloDist = (o: { sigla: string; nome: string | null; uf: string | null }) =>
+    `${o.nome && !o.nome.startsWith("Cooperativa") && o.nome !== o.sigla ? o.nome : o.sigla}${o.uf ? ` · ${o.uf}` : ""}`;
 
   const campos: CampoFiltro[] = [
+    { tipo: "select", nome: "dist", rotulo: "Distribuidora", valor: dist,
+      opcoes: [{ valor: "", rotulo: "Todas" }, ...opcoesDist.map((o) => ({ valor: o.sigla, rotulo: rotuloDist(o) }))] },
     { tipo: "data", nome: "dia", rotulo: "Vigente em", valor: dia },
     { tipo: "select", nome: "tipo", rotulo: "Tipo de tarifa", valor: tipo, limpa: ["classe", "mod"],
       opcoes: uniq(combos.map((c) => c.tipo_tarifa)).map((t) => ({ valor: t, rotulo: t === "-" ? "Convencional" : t })) },
@@ -69,6 +84,7 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
 
   return (
     <div className="space-y-4">
+      <AbasTarifas ativa="mapa" />
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Tarifas por estado</h1>
         <p className="text-sm text-muted">
@@ -89,6 +105,69 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
       {/* desktop: filtros sempre abertos */}
       <section className="cartao hidden p-4 md:block"><Filtros campos={campos} /></section>
 
+      {dist && infoDist && (
+        <section className="cartao overflow-hidden">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 bg-gradient-to-r from-azul to-ciano px-4 py-3 text-sobre-grad">
+            <h2 className="text-lg font-bold">{rotuloDist(infoDist)}</h2>
+            <p className="text-sm font-medium">
+              {reaj[0] ? <>Próximo reajuste: <b>{dataBR(reaj[0].previsto)}</b> ({reaj[0].dias} dias)</> : "Sem vigência atual"}
+            </p>
+          </div>
+          {!daDist.length ? (
+            <p className="p-4 text-sm text-muted">Sem tarifas {tipo === "-" ? "convencionais" : tipo} vigentes em {dataBR(dia)}.</p>
+          ) : (
+            <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+              <div className="overflow-x-auto">
+                <p className="rotulo mb-1">Vigência {dataBR(daDist[0].data_inicio)} a {dataBR(daDist[0].data_fim)}</p>
+                <table className="w-full min-w-max text-[13px]">
+                  <thead className="text-xs text-muted">
+                    <tr className="border-b border-line">
+                      <th className="py-2 pr-2 text-left font-medium">Classe</th>
+                      <th className="px-2 py-2 text-left font-medium">Modalidade</th>
+                      {Object.entries(COMPONENTES).map(([k, v]) => (
+                        <th key={k} className={`px-2 py-2 text-right font-medium ${k === comp ? "text-ink" : ""}`}>
+                          {v.rotulo}<span className="block text-[10px] font-normal">{v.unidade}</span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--line)]">
+                    {daDist.map((l) => {
+                      const atual = l.classe_tensao === classe && l.mod_tarifaria === mod;
+                      return (
+                        <tr key={l.classe_tensao + l.mod_tarifaria} className={atual ? "bg-azul/10" : ""}>
+                          <td className="py-1.5 pr-2 font-medium">{l.classe_tensao}</td>
+                          <td className="px-2 py-1.5">{l.mod_tarifaria}</td>
+                          {Object.keys(COMPONENTES).map((k) => (
+                            <td key={k} className={`px-2 py-1.5 text-right num ${k === comp ? "font-semibold" : "text-ink-2"}`}>
+                              {num(l[k as Componente])}
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <p className="rotulo">Histórico · {rotulo} · {classe} {mod}</p>
+                {historico.some((h) => h.valor != null)
+                  ? <GraficoHistorico dados={historico} unidade={unidade} />
+                  : <p className="py-6 text-sm text-muted">Sem histórico para essa combinação.</p>}
+                {reaj[0]?.variacao != null && (
+                  <p className="text-xs text-muted">
+                    Último reajuste ({dataBR(reaj[0].ultimo)}):{" "}
+                    <span className={reaj[0].variacao >= 0 ? "text-neg" : "text-pos"}>
+                      {reaj[0].variacao >= 0 ? "+" : ""}{num(reaj[0].variacao, 1)}%
+                    </span> em TUSD + TE fora ponta (A4 Verde)
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {!porUf.length ? (
         <Vazio titulo={`${rotulo} não se aplica a ${classe} ${mod}`}
                texto="Escolha outro componente (ex.: a Verde não tem demanda de ponta)." />
@@ -103,7 +182,7 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
           {/* mapa + ranking: empilhados no celular, lado a lado no desktop */}
           <div className="grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <section className="cartao p-2">
-              <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf} />
+              <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf ?? infoDist?.uf ?? undefined} />
               <p className="px-2 pb-2 text-center text-xs text-muted">
                 <span className="md:hidden">Toque</span><span className="hidden md:inline">Clique</span> num estado
                 para ver as distribuidoras · {unidade} · fonte ANEEL
@@ -116,10 +195,10 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
                 {porUf.map((d, i) => (
                   <li key={d.uf}>
                     <a href={linkUf(d.uf)}
-                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-white/[.03] ${d.uf === uf ? "bg-azul/15" : ""}`}>
+                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-[var(--surface-2)] ${d.uf === uf ? "bg-azul/15" : ""}`}>
                       <span className="w-5 text-right text-xs text-muted num">{i + 1}</span>
                       <span className="w-7 text-sm font-semibold">{d.uf}</span>
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--surface-2)]">
                         <span className="block h-full rounded-full bg-gradient-to-r from-azul to-ciano" style={{ width: `${(d.valor / maxValor) * 100}%` }} />
                       </span>
                       <span className="w-20 text-right text-sm num">{num(d.valor)}</span>
@@ -139,7 +218,7 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
             </div>
 
             {/* celular: cartões */}
-            <ul className="divide-y divide-white/5 md:hidden">
+            <ul className="divide-y divide-[var(--line)] md:hidden">
               {lista.map((l) => (
                 <li key={l.distribuidora} className="py-2.5">
                   <div className="flex items-baseline justify-between gap-3">
@@ -168,7 +247,7 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
             {/* desktop: tabela com todos os componentes; clicar no cabeçalho ordena e troca o mapa */}
             <div className="hidden max-h-[560px] overflow-auto md:block">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10 bg-[#0b111c] text-xs text-muted">
+                <thead className="sticky top-0 z-10 bg-solido text-xs text-muted">
                   <tr className="border-b border-line">
                     <th className="py-2 pr-3 text-left font-medium">Distribuidora</th>
                     <th className="px-2 py-2 text-left font-medium">UF</th>
@@ -184,9 +263,9 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-[var(--line)]">
                   {lista.map((l) => (
-                    <tr key={l.distribuidora} className="hover:bg-white/[.03]">
+                    <tr key={l.distribuidora} className="hover:bg-[var(--surface-2)]">
                       <td className="py-2 pr-3">
                         <p className="font-medium">{l.nome ?? l.distribuidora}</p>
                         <p className="text-xs text-muted">{l.distribuidora}</p>

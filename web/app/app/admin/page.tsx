@@ -77,7 +77,7 @@ export default async function PaginaAdmin({ searchParams }: {
       {pendentes.length > 0 && (
         <section className="cartao border-ambar/30 p-4">
           <h2 className="mb-3 font-semibold">Solicitações de acesso <span className="text-ambar">({pendentes.length})</span></h2>
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-[var(--line)]">
             {pendentes.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -99,7 +99,7 @@ export default async function PaginaAdmin({ searchParams }: {
         {/* ------------------------------------------------ usuários */}
         <section className="cartao p-4">
           <h2 className="mb-3 font-semibold">Usuários <span className="text-sm font-normal text-muted">({demais.length})</span></h2>
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-[var(--line)]">
             {demais.map((u) => (
               <li key={u.id} className="py-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -166,7 +166,7 @@ export default async function PaginaAdmin({ searchParams }: {
         </div>
 
         {/* celular: lista */}
-        <ul className="divide-y divide-white/5 text-sm md:hidden">
+        <ul className="divide-y divide-[var(--line)] text-sm md:hidden">
           {eventos.map((e) => (
             <li key={e.id} className="py-2">
               <div className="flex justify-between gap-2">
@@ -184,7 +184,7 @@ export default async function PaginaAdmin({ searchParams }: {
         {/* desktop: tabela */}
         <div className="hidden max-h-[520px] overflow-auto md:block">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-[#0b111c] text-left text-xs text-muted">
+            <thead className="sticky top-0 bg-solido text-left text-xs text-muted">
               <tr>
                 <th className="py-2 pr-3 font-medium">Quando</th>
                 <th className="px-2 py-2 font-medium">Quem</th>
@@ -194,9 +194,9 @@ export default async function PaginaAdmin({ searchParams }: {
                 <th className="px-2 py-2 font-medium">IP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[var(--line)]">
               {eventos.map((e) => (
-                <tr key={e.id} className="hover:bg-white/[.03]">
+                <tr key={e.id} className="hover:bg-[var(--surface-2)]">
                   <td className="whitespace-nowrap py-2 pr-3 text-muted num">{dataHora(e.criado_em)}</td>
                   <td className="px-2 py-2"><p>{e.nome ?? "—"}</p><p className="text-xs text-muted">{e.email}</p></td>
                   <td className={`px-2 py-2 ${EVENTOS[e.evento]?.cor ?? ""}`}>{EVENTOS[e.evento]?.rotulo ?? e.evento}</td>

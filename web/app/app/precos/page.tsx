@@ -117,14 +117,14 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
               <table className="w-full min-w-max text-sm">
                 <thead>
                   <tr className="text-left text-xs text-muted">
-                    <th className="sticky left-0 bg-[#0b111c] py-1.5 pr-3 font-medium">Fornecedor</th>
+                    <th className="sticky left-0 bg-solido py-1.5 pr-3 font-medium">Fornecedor</th>
                     {produtos.map((p) => <th key={p} className="px-2 py-1.5 text-right font-medium">{p}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-[var(--line)]">
                   {fornecedores.map((f) => (
                     <tr key={f}>
-                      <td className="sticky left-0 bg-[#0b111c] py-2 pr-3 font-medium">{f}</td>
+                      <td className="sticky left-0 bg-solido py-2 pr-3 font-medium">{f}</td>
                       {produtos.map((p) => {
                         const c = ultimas.get(`${f}|${p}`);
                         const min = melhor(p)[0]?.preco;
@@ -150,7 +150,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
 
           <section className="cartao p-4 lg:flex lg:max-h-[420px] lg:flex-col">
             <h2 className="mb-2 font-semibold">Cotações recentes</h2>
-            <ul className="divide-y divide-white/5 text-sm lg:overflow-y-auto lg:pr-1">
+            <ul className="divide-y divide-[var(--line)] text-sm lg:overflow-y-auto lg:pr-1">
               {[...lista].reverse().slice(0, 30).map((c, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-3 py-2">
                   <div className="min-w-0">
