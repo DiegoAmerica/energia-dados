@@ -14,6 +14,7 @@ from typing import Iterable
 
 import pandas as pd
 from sqlalchemy import (
+    func,
     Column, Date, DateTime, Index, Integer, MetaData, Numeric, SmallInteger, String,
     Table, Text, create_engine, inspect, select, text,
 )
@@ -138,8 +139,10 @@ pis_cofins = Table(
     "pis_cofins", metadata,
     Column("competencia", Date, primary_key=True),             # 1º dia do mês
     Column("distribuidora", String(80), primary_key=True),     # nome do dia a dia (= distribuidoras_depara.para)
-    Column("aliquota", Numeric(9, 6), nullable=False),         # PIS + COFINS efetivos
+    Column("aliquota", Numeric(9, 6)),                         # PIS + COFINS efetivos (até a extinção)
+    Column("cbs", Numeric(9, 6)),                              # CBS (reforma tributária), substitui PIS/COFINS
     Column("cod_origem", Integer),                             # cod_sql do sistema de origem
+    Column("fonte", String(20), nullable=False, default="importacao"),   # importacao | manual | api
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
@@ -148,8 +151,10 @@ icms = Table(
     Column("uf", String(2), primary_key=True),
     Column("classe", String(40), primary_key=True),            # COMERCIAL, INDUSTRIAL, RURAL...
     Column("inicio_vigencia", Date, primary_key=True),
-    Column("aliquota", Numeric(9, 6), nullable=False),
+    Column("aliquota", Numeric(9, 6)),                         # ICMS
+    Column("ibs", Numeric(9, 6)),                              # IBS (reforma tributária), substitui ICMS
     Column("cod_origem", Integer),
+    Column("fonte", String(20), nullable=False, default="importacao"),
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
@@ -248,12 +253,13 @@ def df_para_registros(df: pd.DataFrame, colunas: Iterable[str]) -> list[dict]:
 
 
 def upsert(table: Table, df: pd.DataFrame, engine: Engine | None = None,
-           lote: int = 500) -> int:
+           lote: int = 500, manter_se_nulo: tuple[str, ...] = ()) -> int:
     """INSERT ... ON CONFLICT (primary key) DO UPDATE para todas as linhas do df.
 
     Colunas do df que não existem na tabela são ignoradas. `atualizado_em` é
     preenchido automaticamente. Tudo roda numa única transação: se um lote
-    falhar, nada é gravado.
+    falhar, nada é gravado. Colunas em `manter_se_nulo` só são sobrescritas
+    quando o valor novo não é nulo (célula vazia preserva o que já estava gravado).
     """
     engine = engine or get_engine()
     if df.empty:
@@ -276,7 +282,9 @@ def upsert(table: Table, df: pd.DataFrame, engine: Engine | None = None,
     with engine.begin() as conn:
         for i in range(0, len(registros), lote):
             stmt = insert(table).values(registros[i:i + lote])
-            atualizar = {c: stmt.excluded[c] for c in cols if c not in pk}
+            atualizar = {
+                c: (func.coalesce(stmt.excluded[c], table.c[c]) if c in manter_se_nulo else stmt.excluded[c])
+                for c in cols if c not in pk}
             stmt = stmt.on_conflict_do_update(index_elements=pk, set_=atualizar)
             conn.execute(stmt)
     return len(registros)

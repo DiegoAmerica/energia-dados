@@ -158,12 +158,12 @@ def depara_distribuidoras() -> dict[str, str]:
 
 # ---------------------------------------------------------------- tributos
 def pis_cofins(distribuidora=None, inicio=None, fim=None) -> pd.DataFrame:
-    """PIS/COFINS mensal por distribuidora (fração: 0.0547 = 5,47%).
+    """PIS/COFINS (`aliquota`) e CBS (`cbs`) mensais por distribuidora (fração: 0.0547 = 5,47%).
 
     `distribuidora` é o nome do dia a dia (CEMIG, ENEL SP...). Junte com as tarifas por
     `depara_distribuidoras()`.
     """
-    df = _tipos(db.ler_tabela("pis_cofins"), datas=("competencia",), nums=("aliquota",))
+    df = _tipos(db.ler_tabela("pis_cofins"), datas=("competencia",), nums=("aliquota", "cbs"))
     if distribuidora:
         df = df[df["distribuidora"] == str(distribuidora).upper()]
     if inicio:
@@ -174,8 +174,8 @@ def pis_cofins(distribuidora=None, inicio=None, fim=None) -> pd.DataFrame:
 
 
 def icms(uf=None, classe=None, em=None) -> pd.DataFrame:
-    """ICMS por UF × classe. Com `em`, só a alíquota vigente naquela data."""
-    df = _tipos(db.ler_tabela("icms"), datas=("inicio_vigencia",), nums=("aliquota",))
+    """ICMS (`aliquota`) e IBS (`ibs`) por UF × classe. Com `em`, só a linha vigente naquela data."""
+    df = _tipos(db.ler_tabela("icms"), datas=("inicio_vigencia",), nums=("aliquota", "ibs"))
     if uf:
         df = df[df["uf"] == str(uf).upper()]
     if classe:
