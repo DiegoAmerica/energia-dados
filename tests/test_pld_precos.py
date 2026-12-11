@@ -85,3 +85,11 @@ def test_precos_erro_aponta_linha(tmp_path):
                    "2026-12-11;Alfa;Marte;CONV;2027;100\n", encoding="utf-8")
     with pytest.raises(ValueError, match="linha 2"):
         precos.normalizar(precos.ler_arquivo(arq))
+
+
+@pytest.mark.parametrize("entrada,saida", [
+    ("2027-01", "jan/27"), ("jan/27", "jan/27"), ("1T27", "1T27"), ("Q2 2027", "2T27"),
+    ("2S27", "2S27"), ("2027", "2027"), ("2027-2031", "2027-2031"), ("dez/26", "dez/26"),
+])
+def test_rotulo_padrao(entrada, saida):
+    assert precos.rotulo_padrao(*precos.interpretar_produto(entrada)) == saida

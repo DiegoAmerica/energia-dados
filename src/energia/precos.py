@@ -78,6 +78,25 @@ def interpretar_produto(produto: str) -> tuple[pd.Timestamp, pd.Timestamp]:
     raise ValueError(f"produto não reconhecido: {produto!r}")
 
 
+MESES_NOME = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+def rotulo_padrao(ini: pd.Timestamp, fim: pd.Timestamp) -> str:
+    """Nome único para o período, seja qual for o formato do fornecedor:
+    jan/27 · 1T27 · 1S27 · 2027 · 2027-2031 (outros casos: 03/27-08/27)."""
+    meses = (fim.year - ini.year) * 12 + fim.month - ini.month + 1
+    aa = f"{ini.year % 100:02d}"
+    if meses == 1:
+        return f"{MESES_NOME[ini.month - 1]}/{aa}"
+    if meses == 3 and ini.month in (1, 4, 7, 10):
+        return f"{(ini.month - 1) // 3 + 1}T{aa}"
+    if meses == 6 and ini.month in (1, 7):
+        return f"{1 if ini.month == 1 else 2}S{aa}"
+    if ini.month == 1 and fim.month == 12:
+        return str(ini.year) if ini.year == fim.year else f"{ini.year}-{fim.year}"
+    return f"{ini:%m/%y}-{fim:%m/%y}"
+
+
 def _tipo(v: str) -> str:
     t = str(v).strip().upper()
     for rx, cod in TIPOS:
@@ -121,10 +140,9 @@ def normalizar(df: pd.DataFrame) -> pd.DataFrame:
             if pd.notna(r["periodo_inicio"]) and str(r["periodo_inicio"]).strip():
                 ini = pd.to_datetime(r["periodo_inicio"], dayfirst=True)
                 fim = pd.to_datetime(r["periodo_fim"], dayfirst=True)
-                produto = r["produto"] if pd.notna(r["produto"]) else f"{ini:%m/%Y}-{fim:%m/%Y}"
             else:
                 ini, fim = interpretar_produto(r["produto"])
-                produto = str(r["produto"]).strip()
+            produto = rotulo_padrao(ini, fim)            # mesmo nome para todos os fornecedores
             sub = _sub(r["submercado"])
             if not sub:
                 raise ValueError(f"submercado inválido: {r['submercado']!r}")

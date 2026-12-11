@@ -1,8 +1,10 @@
 import Filtros from "@/components/Filtros";
 import GraficoPrecos from "@/components/GraficoPrecos";
 import { Vazio } from "@/components/ui";
-import { NOME_SUB, dataBR, num } from "@/lib/format";
-import { cotacoes, opcoesPrecos, pldMensal, type Cotacao } from "@/lib/queries";
+import { NOME_SUB, dataBR, hojeBR, num } from "@/lib/format";
+import { cotacoes, cotacoesSegmento, opcoesPrecos, pldMensal, type Cotacao } from "@/lib/queries";
+import { montarTabelas } from "@/lib/tabela-precos";
+import TabelaPrecos from "@/components/TabelaPrecos";
 
 import { exigirUsuario } from "@/lib/auth";
 
@@ -32,14 +34,25 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
   const tipo = sp.tipo && tipos.includes(sp.tipo) ? sp.tipo : tipos.includes("CONV") ? "CONV" : tipos[0];
   const janela = sp.dias && JANELAS.includes(sp.dias) ? sp.dias : "60";
 
-  const [lista, mensal] = await Promise.all([cotacoes(segmento, sub, tipo, Number(janela)), pldMensal()]);
+  const [lista, mensal, doSegmento] = await Promise.all([
+    cotacoes(segmento, sub, tipo, Number(janela)), pldMensal(), cotacoesSegmento(segmento, Number(janela)),
+  ]);
+  const anoVigente = Number(hojeBR().slice(0, 4));
+  const tabelas = montarTabelas(doSegmento, anoVigente, 5);
 
   // última cotação de cada fornecedor × produto
   const chave = (c: Cotacao) => `${c.fornecedor}|${c.produto}`;
   const ultimas = new Map<string, Cotacao>();
   for (const c of lista) ultimas.set(chave(c), c);           // lista vem ordenada por data
+  // ordem: meses → trimestres → semestres → anos → faixas de anos; dentro de cada grupo, por data
+  const duracao = (c: Cotacao) => {
+    const [a1, m1] = c.periodo_inicio.split("-").map(Number);
+    const [a2, m2] = c.periodo_fim.split("-").map(Number);
+    return (a2 - a1) * 12 + (m2 - m1) + 1;
+  };
+  const grupo = (c: Cotacao) => { const d = duracao(c); return d <= 1 ? 0 : d <= 3 ? 1 : d <= 6 ? 2 : d <= 12 ? 3 : 4; };
   const produtos = [...new Map([...ultimas.values()]
-    .sort((a, b) => a.periodo_inicio.localeCompare(b.periodo_inicio) || a.periodo_fim.localeCompare(b.periodo_fim))
+    .sort((a, b) => grupo(a) - grupo(b) || a.periodo_inicio.localeCompare(b.periodo_inicio) || duracao(a) - duracao(b))
     .map((c) => [c.produto, c])).keys()];
   const fornecedores = [...new Set([...ultimas.values()].map((c) => c.fornecedor))].sort();
   const melhor = (p: string) => [...ultimas.values()].filter((c) => c.produto === p)
@@ -57,7 +70,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Preços de fornecedores</h1>
         <p className="text-sm text-muted">
-          {SEGMENTOS[segmento] ?? segmento} · {NOME_SUB[sub] ?? sub} · {TIPOS[tipo] ?? tipo} · R$/MWh
+          {SEGMENTOS[segmento] ?? segmento} · {anoVigente} a {anoVigente + 4} · R$/MWh
         </p>
       </div>
 
@@ -66,10 +79,6 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
           ...(segmentos.length > 1 ? [{ tipo: "chips" as const, nome: "seg", rotulo: "Segmento", valor: segmento,
             limpa: ["sub", "tipo", "produto"],
             opcoes: segmentos.map((g) => ({ valor: g, rotulo: SEGMENTOS[g] ?? g })) }] : []),
-          { tipo: "chips", nome: "sub", rotulo: "Submercado", valor: sub, limpa: ["tipo", "produto"],
-            opcoes: subs.map((s) => ({ valor: s, rotulo: NOME_SUB[s] ?? s })) },
-          { tipo: "chips", nome: "tipo", rotulo: "Tipo de energia", valor: tipo, limpa: ["produto"],
-            opcoes: tipos.map((t) => ({ valor: t, rotulo: TIPOS[t] ?? t })) },
           { tipo: "chips", nome: "dias", rotulo: "Cotações dos últimos", valor: janela,
             opcoes: JANELAS.map((j) => ({ valor: j, rotulo: `${j} dias` })) },
         ]} />
@@ -79,25 +88,27 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
         <Vazio titulo="Sem cotações nesse recorte" texto="Aumente a janela de dias ou troque o filtro." />
       ) : (
         <>
-          <section>
-            <p className="rotulo mb-2">Melhor preço por produto</p>
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-4 md:px-0 lg:grid-cols-6">
-              {produtos.map((p) => {
-                const ord = melhor(p);
-                const top = ord[0];
-                return (
-                  <a key={p} href={`?${new URLSearchParams({ seg: segmento, sub, tipo, dias: janela, produto: p })}#evolucao`}
-                     className={`cartao min-w-[44%] snap-start p-3 md:min-w-0 ${p === produto ? "ring-2 ring-ciano" : ""}`}>
-                    <p className="rotulo">{p}</p>
-                    <p className="text-2xl font-semibold num">{num(top.preco)}</p>
-                    <p className="truncate text-xs text-muted">{top.fornecedor} · {dataBR(top.data_cotacao).slice(0, 5)}</p>
-                    {ord.length > 1 && (
-                      <p className="text-xs text-muted">spread {num(ord.at(-1)!.preco - top.preco)} · {ord.length} forn.</p>
-                    )}
-                  </a>
-                );
-              })}
+          <section className="space-y-3">
+            <p className="text-xs text-muted">
+              Cada coluna mostra o fornecedor com a <b className="text-ink-2">menor média de {anoVigente} a {anoVigente + 4}</b>,
+              entre os que cotaram todos os anos. Preço anual = produto anual ou, sem ele, a média dos produtos
+              menores dentro do ano (meses, trimestres, semestres). Considera a cotação mais recente de cada fornecedor.
+            </p>
+            <div className="grid gap-4 lg:grid-cols-2">
+              {tabelas.map((t) => <TabelaPrecos key={t.submercado} t={t} />)}
             </div>
+          </section>
+
+          <section className="cartao space-y-3 p-4">
+            <h2 className="font-semibold">Detalhe por produto</h2>
+            <Filtros campos={[
+              { tipo: "chips", nome: "sub", rotulo: "Submercado", valor: sub, limpa: ["tipo", "produto"],
+                opcoes: subs.map((s) => ({ valor: s, rotulo: NOME_SUB[s] ?? s })) },
+              { tipo: "chips", nome: "tipo", rotulo: "Tipo de energia", valor: tipo, limpa: ["produto"],
+                opcoes: tipos.map((t) => ({ valor: t, rotulo: TIPOS[t] ?? t })) },
+              { tipo: "select", nome: "produto", rotulo: "Produto no gráfico", valor: produto ?? "",
+                opcoes: produtos.map((p) => ({ valor: p, rotulo: p })) },
+            ]} />
           </section>
 
           <section className="cartao p-4">

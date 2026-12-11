@@ -153,3 +153,14 @@ export async function resumoPublico(hoje: string): Promise<ResumoPublico | null>
     return null;
   }
 }
+
+/** Todas as cotações de um segmento na janela (para as tabelas ano × tipo). */
+export async function cotacoesSegmento(segmento: string, dias: number): Promise<Cotacao[]> {
+  return sql<Cotacao[]>`
+    SELECT data_cotacao, fornecedor, segmento, submercado, tipo_energia, periodo_inicio, periodo_fim,
+           produto, preco, flexibilidade, modulacao, validade, origem, observacao
+    FROM ${T("precos_fornecedores")}
+    WHERE segmento = ${segmento}
+      AND data_cotacao >= (SELECT max(data_cotacao) FROM ${T("precos_fornecedores")}) - ${dias}::int
+    ORDER BY data_cotacao`;
+}
