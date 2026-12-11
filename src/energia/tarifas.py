@@ -159,6 +159,7 @@ def consolidar(df: pd.DataFrame) -> pd.DataFrame:
 def gerar_base(df_bruto: pd.DataFrame) -> pd.DataFrame:
     """bruto ANEEL -> base anual consolidada ("-" + "APE")."""
     p = padronizar(df_bruto)
+    p = p[~p["SIGLA_AGENTE"].str.upper().isin(["NÃO INFORMADO", "NAO INFORMADO", "", "NAN"])]
     partes = [transformar(p, det, tipo) for det, tipo in BASES]
     return consolidar(pd.concat(partes, ignore_index=True))
 

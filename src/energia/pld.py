@@ -158,6 +158,15 @@ def executar(desde: int | None = None, arquivo_horario: str | None = None,
             # sem a média oficial, calcula a partir das horas (e avisa)
             print(f"   (aviso) pld_media_mensal indisponível ({e}); usando média das horas")
             mensal = mensal_a_partir_do_horario(horario)
+        # meses sem média oficial (ex.: a CCEE não publica o arquivo de 2021) usam a média das horas
+        calc = mensal_a_partir_do_horario(horario)
+        oficiais = set(zip(mensal["submercado"], mensal["mes_referencia"]))
+        faltam = calc[[(s, m) not in oficiais for s, m in zip(calc["submercado"], calc["mes_referencia"])]]
+        hoje_mes = date(hoje.year, hoje.month, 1)
+        faltam = faltam[faltam["mes_referencia"] < hoje_mes]   # mês corrente ainda está aberto
+        if len(faltam):
+            print(f"   {len(faltam)} meses sem média oficial: calculados a partir das horas")
+            mensal = pd.concat([mensal, faltam], ignore_index=True)
         n_m = db.upsert(db.pld_mensal, mensal)
         print(f"   {n_m} meses × submercado gravados")
 
