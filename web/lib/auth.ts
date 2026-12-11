@@ -3,6 +3,7 @@ import { randomBytes, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { sql, T } from "./db";
 import { COOKIE_SESSAO, DURACAO_SESSAO_DIAS, assinar, verificar, type Sessao } from "./sessao";
 
@@ -86,7 +87,9 @@ export async function exigirUsuario(rota: string, opcoes: { admin?: boolean } = 
   if (!u || u.status !== "ativo" || u.sessao_versao !== s.v) redirect("/sair");
   if (u.trocar_senha && rota !== "/app/conta") redirect("/app/conta?trocar=1");
   if (opcoes.admin && u.papel !== "admin") redirect("/app");
-  await registrarVisita(u, rota);
+  // grava o acesso depois de responder: não atrasa a página
+  const { ip, ua } = await origem();
+  after(() => registrarVisita(u, rota, ip, ua).catch((e) => console.error("registrarVisita", e)));
   return u;
 }
 
@@ -110,8 +113,7 @@ export async function registrarEvento(
 }
 
 /** Uma linha por usuário × página a cada 5 min (mudar filtro não enche o log). */
-async function registrarVisita(u: Usuario, rota: string) {
-  const { ip, ua } = await origem();
+async function registrarVisita(u: Usuario, rota: string, ip: string | null, ua: string | null) {
   await sql`
     WITH ins AS (
       INSERT INTO ${T("acessos")} (usuario_id, email, evento, rota, ip, user_agent)

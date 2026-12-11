@@ -1,4 +1,5 @@
 import "server-only";
+import { emCache } from "./cache";
 import { sql, T } from "./db";
 
 export type Reajuste = {
@@ -52,7 +53,7 @@ export async function listarReajustes(hoje: string, usuarioId?: number, sigla?: 
 
 export type OpcaoDistribuidora = { sigla: string; nome: string | null; uf: string | null };
 
-export async function distribuidorasComTarifa(): Promise<OpcaoDistribuidora[]> {
+async function _distribuidorasComTarifa(): Promise<OpcaoDistribuidora[]> {
   return sql<OpcaoDistribuidora[]>`
     SELECT d.sigla, d.nome, d.uf FROM ${T("distribuidoras")} d
     WHERE EXISTS (SELECT 1 FROM ${T("tarifas")} t WHERE t.distribuidora = d.sigla AND t.tipo_tarifa = '-')
@@ -66,7 +67,7 @@ export type LinhaVigente = {
 };
 
 /** Todas as classes × modalidades vigentes de uma distribuidora. */
-export async function tarifasDaDistribuidora(sigla: string, dia: string, tipo: string): Promise<LinhaVigente[]> {
+async function _tarifasDaDistribuidora(sigla: string, dia: string, tipo: string): Promise<LinhaVigente[]> {
   return sql<LinhaVigente[]>`
     SELECT classe_tensao, mod_tarifaria, data_inicio, data_fim,
            dem_p, dem_fp, tusd_encargos_p, tusd_encargos_fp, te_p, te_fp, reativa
@@ -77,7 +78,7 @@ export async function tarifasDaDistribuidora(sigla: string, dia: string, tipo: s
 }
 
 /** Histórico de um componente (todas as vigências) para uma classe/modalidade. */
-export async function historicoDistribuidora(
+async function _historicoDistribuidora(
   sigla: string, classe: string, mod: string, tipo: string, comp: string,
 ): Promise<{ data_inicio: string; data_fim: string; valor: number | null }[]> {
   return sql`
@@ -87,3 +88,6 @@ export async function historicoDistribuidora(
       AND classe_tensao = ${classe} AND mod_tarifaria = ${mod}
     ORDER BY data_inicio`;
 }
+export const distribuidorasComTarifa = emCache("distribuidorasComTarifa", _distribuidorasComTarifa);
+export const tarifasDaDistribuidora = emCache("tarifasDaDistribuidora", _tarifasDaDistribuidora);
+export const historicoDistribuidora = emCache("historicoDistribuidora", _historicoDistribuidora);

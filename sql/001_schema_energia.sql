@@ -108,3 +108,6 @@ GRANT USAGE ON SCHEMA energia TO leitura_web;
 GRANT SELECT ON ALL TABLES IN SCHEMA energia TO leitura_web;
 ALTER DEFAULT PRIVILEGES IN SCHEMA energia GRANT SELECT ON TABLES TO leitura_web;
 ALTER DEFAULT PRIVILEGES IN SCHEMA energia GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO etl_energia;
+
+-- consulta do "último dia de PLD" (home e aba PLD)
+CREATE INDEX IF NOT EXISTS ix_pld_horario_data ON energia.pld_horario (data);

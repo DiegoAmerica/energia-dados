@@ -66,7 +66,7 @@ export default function Nav({ nome, admin, temaInicial }: { nome: string; admin:
           </Link>
           <nav className="hidden gap-1 md:flex">
             {itens.map((i) => (
-              <Link key={i.href} href={i.href} prefetch={false}
+              <Link key={i.href} href={i.href}
                 className={`rounded-lg px-3 py-1.5 text-sm transition ${ativo(i.href)
                   ? "bg-[var(--surface-2)] text-ink" : "text-muted hover:bg-[var(--surface-2)] hover:text-ink"}`}>
                 {i.rotulo}
@@ -75,7 +75,7 @@ export default function Nav({ nome, admin, temaInicial }: { nome: string; admin:
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <BotaoTema inicial={temaInicial} />
-            <Link href="/app/conta" prefetch={false} title="Minha conta"
+            <Link href="/app/conta" title="Minha conta"
               className={`flex items-center gap-2 rounded-full border border-line px-1.5 py-1 text-sm transition hover:bg-[var(--surface-2)] ${rota === "/app/conta" ? "bg-[var(--surface-2)]" : ""}`}>
               <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-azul to-ciano text-xs font-bold text-sobre-grad">
                 {primeiroNome.slice(0, 1).toUpperCase() || "?"}
@@ -91,7 +91,7 @@ export default function Nav({ nome, admin, temaInicial }: { nome: string; admin:
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--barra-baixo)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
         <div className={`grid ${admin ? "grid-cols-4" : "grid-cols-3"}`}>
           {itens.map((i) => (
-            <Link key={i.href} href={i.href} prefetch={false}
+            <Link key={i.href} href={i.href}
               className={`flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition ${ativo(i.href)
                 ? "text-ciano" : "text-muted"}`}>
               <Icone d={i.icone} />

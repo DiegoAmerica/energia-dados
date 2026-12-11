@@ -1,4 +1,5 @@
 import "server-only";
+import { emCache } from "./cache";
 import { sql, T } from "./db";
 import { COMPONENTES, type Componente, type Estatistica } from "./format";
 
@@ -7,7 +8,7 @@ import { COMPONENTES, type Componente, type Estatistica } from "./format";
 export type Combo = { tipo_tarifa: string; classe_tensao: string; mod_tarifaria: string };
 
 /** Combinações tipo × classe × modalidade vigentes na data (para os filtros). */
-export async function combosVigentes(dia: string): Promise<Combo[]> {
+async function _combosVigentes(dia: string): Promise<Combo[]> {
   return sql<Combo[]>`
     SELECT DISTINCT tipo_tarifa, classe_tensao, mod_tarifaria
     FROM ${T("tarifas")}
@@ -21,7 +22,7 @@ export type FiltroTarifa = {
 
 export type ValorUF = { uf: string; valor: number; minimo: number; maximo: number; n: number };
 
-export async function tarifaPorUF(f: FiltroTarifa, est: Estatistica): Promise<ValorUF[]> {
+async function _tarifaPorUF(f: FiltroTarifa, est: Estatistica): Promise<ValorUF[]> {
   const col = sql(f.comp);                     // nome de coluna validado (whitelist)
   const agg = sql.unsafe(est);                 // avg | min | max (whitelist)
   return sql<ValorUF[]>`
@@ -46,7 +47,7 @@ export type LinhaDistribuidora = {
   data_inicio: string; data_fim: string;
 } & Record<Componente, number | null>;
 
-export async function distribuidorasVigentes(f: FiltroTarifa, uf?: string) {
+async function _distribuidorasVigentes(f: FiltroTarifa, uf?: string) {
   const col = sql(f.comp);
   return sql<LinhaDistribuidora[]>`
     SELECT t.distribuidora, d.nome, d.uf, t.data_inicio, t.data_fim,
@@ -65,7 +66,7 @@ export async function distribuidorasVigentes(f: FiltroTarifa, uf?: string) {
 
 export type PldMes = { submercado: string; mes_referencia: string; pld_medio: number };
 
-export async function pldMensal(): Promise<PldMes[]> {
+async function _pldMensal(): Promise<PldMes[]> {
   return sql<PldMes[]>`
     SELECT submercado, mes_referencia, pld_medio
     FROM ${T("pld_mensal")} ORDER BY mes_referencia, submercado`;
@@ -73,7 +74,7 @@ export async function pldMensal(): Promise<PldMes[]> {
 
 export type PldHora = { dia: number; hora: number; pld: number };
 
-export async function pldHorarioMes(mes: string, sub: string): Promise<PldHora[]> {
+async function _pldHorarioMes(mes: string, sub: string): Promise<PldHora[]> {
   return sql<PldHora[]>`
     SELECT extract(day FROM data)::int AS dia, hora, pld
     FROM ${T("pld_horario")}
@@ -81,7 +82,7 @@ export async function pldHorarioMes(mes: string, sub: string): Promise<PldHora[]
     ORDER BY data, hora`;
 }
 
-export async function pldUltimoDia(): Promise<{ data: string; submercado: string; media: number; max: number; min: number }[]> {
+async function _pldUltimoDia(): Promise<{ data: string; submercado: string; media: number; max: number; min: number }[]> {
   return sql`
     SELECT data, submercado, avg(pld)::float AS media, max(pld)::float AS max, min(pld)::float AS min
     FROM ${T("pld_horario")}
@@ -98,13 +99,13 @@ export type Cotacao = {
   origem: string | null; observacao: string | null;
 };
 
-export async function opcoesPrecos(): Promise<{ segmento: string; submercado: string; tipo_energia: string; n: number }[]> {
+async function _opcoesPrecos(): Promise<{ segmento: string; submercado: string; tipo_energia: string; n: number }[]> {
   return sql`
     SELECT segmento, submercado, tipo_energia, count(*)::int AS n
     FROM ${T("precos_fornecedores")} GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`;
 }
 
-export async function cotacoes(segmento: string, sub: string, tipo: string, dias: number): Promise<Cotacao[]> {
+async function _cotacoes(segmento: string, sub: string, tipo: string, dias: number): Promise<Cotacao[]> {
   return sql<Cotacao[]>`
     SELECT data_cotacao, fornecedor, segmento, submercado, tipo_energia, periodo_inicio, periodo_fim,
            produto, preco, flexibilidade, modulacao, validade, origem, observacao
@@ -155,7 +156,7 @@ export async function resumoPublico(hoje: string): Promise<ResumoPublico | null>
 }
 
 /** Todas as cotações de um segmento na janela (para as tabelas ano × tipo). */
-export async function cotacoesSegmento(segmento: string, dias: number): Promise<Cotacao[]> {
+async function _cotacoesSegmento(segmento: string, dias: number): Promise<Cotacao[]> {
   return sql<Cotacao[]>`
     SELECT data_cotacao, fornecedor, segmento, submercado, tipo_energia, periodo_inicio, periodo_fim,
            produto, preco, flexibilidade, modulacao, validade, origem, observacao
@@ -164,3 +165,12 @@ export async function cotacoesSegmento(segmento: string, dias: number): Promise<
       AND data_cotacao >= (SELECT max(data_cotacao) FROM ${T("precos_fornecedores")}) - ${dias}::int
     ORDER BY data_cotacao`;
 }
+export const combosVigentes = emCache("combosVigentes", _combosVigentes);
+export const tarifaPorUF = emCache("tarifaPorUF", _tarifaPorUF);
+export const distribuidorasVigentes = emCache("distribuidorasVigentes", _distribuidorasVigentes);
+export const pldMensal = emCache("pldMensal", _pldMensal);
+export const pldHorarioMes = emCache("pldHorarioMes", _pldHorarioMes);
+export const pldUltimoDia = emCache("pldUltimoDia", _pldUltimoDia);
+export const opcoesPrecos = emCache("opcoesPrecos", _opcoesPrecos);
+export const cotacoes = emCache("cotacoes", _cotacoes);
+export const cotacoesSegmento = emCache("cotacoesSegmento", _cotacoesSegmento);
