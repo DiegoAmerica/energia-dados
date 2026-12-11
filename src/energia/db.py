@@ -122,6 +122,16 @@ precos_fornecedores = Table(
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
+# de-para de nomenclatura: sigla da ANEEL (de) -> nome usado no dia a dia (para).
+# Mantida à mão (sql/007_distribuidoras_depara.sql / data/distribuidoras_depara.csv).
+distribuidoras_depara = Table(
+    "distribuidoras_depara", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=False),
+    Column("de", String(60), nullable=False, unique=True),
+    Column("para", String(80), nullable=False),
+    Column("atualizado_em", DateTime, nullable=False, default=_agora),
+)
+
 # ------------------------------------------------------------------ BANDEIRAS
 bandeiras = Table(
     "bandeiras", metadata,

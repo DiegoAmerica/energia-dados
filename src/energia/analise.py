@@ -148,3 +148,9 @@ def bandeira_vigente(em=None) -> dict | None:
     df = bandeiras()
     linha = df[df["competencia"] == mes]
     return None if linha.empty else linha.iloc[0].to_dict()
+
+
+def depara_distribuidoras() -> dict[str, str]:
+    """{sigla ANEEL: nome do dia a dia}. Ex.: df["nome"] = df["distribuidora"].map(an.depara_distribuidoras())"""
+    df = db.ler_tabela("distribuidoras_depara")
+    return dict(zip(df["de"], df["para"]))
