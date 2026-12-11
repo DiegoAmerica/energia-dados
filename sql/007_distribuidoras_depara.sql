@@ -11,7 +11,7 @@ GRANT SELECT ON energia.distribuidoras_depara TO leitura_web, etl_energia;
 
 INSERT INTO energia.distribuidoras_depara (id, de, para) VALUES
   (1, 'Âmbar Amazonas', 'AME'),
-  (2, 'BOA VISTA', 'BOA VISTA'),
+  (2, 'Âmbar Roraima', 'BOA VISTA'),
   (3, 'CEA', 'CEA'),
   (4, 'CEEE-D', 'CEEE'),
   (5, 'CELESC', 'CELESC'),
@@ -51,5 +51,6 @@ INSERT INTO energia.distribuidoras_depara (id, de, para) VALUES
   (39, 'Neoenergia Brasília', 'CEB'),
   (40, 'Neoenergia PE', 'NEOENERGIA PE'),
   (41, 'PACTO ENERGIA PR', 'PACTO ENERGIA'),
-  (42, 'RGE', 'RGE')
+  (42, 'RGE', 'RGE'),
+  (43, 'CPFL SANTA CRUZ', 'CPFL SANTA CRUZ')   -- a ANEEL publica a Santa Cruz com as duas grafias
 ON CONFLICT (id) DO UPDATE SET de = EXCLUDED.de, para = EXCLUDED.para, atualizado_em = now();
