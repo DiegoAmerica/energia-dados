@@ -8,7 +8,7 @@ export default function TelaAuth({ titulo, subtitulo, children }: {
   return (
     <div className="lp-brilho relative flex min-h-dvh flex-col overflow-hidden">
       <div className="lp-grade" />
-      <header className="relative z-10 mx-auto w-full max-w-6xl px-5 py-5">
+      <header className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-5 pt-[calc(1.25rem+env(safe-area-inset-top))]">
         <Link href="/"><Logo tamanho={30} /></Link>
       </header>
       <main className="relative z-10 flex flex-1 items-center justify-center px-5 pb-16">
