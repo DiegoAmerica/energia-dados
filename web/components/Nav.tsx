@@ -58,11 +58,11 @@ export default function Nav({ nome, admin, temaInicial }: { nome: string; admin:
     <>
       {/* pt = altura da barra de status do celular (app instalado): nada fica escondido atrás dela */}
       <header className="sticky top-0 z-30 border-b border-line bg-[var(--barra)] pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-6">
           {/* um só logo (dois SVGs com o mesmo gradiente se atrapalham quando um está oculto) */}
           <Link href="/app" className="inline-flex items-center gap-2.5">
             <LogoMarca tamanho={30} />
-            <span className="hidden text-[17px] font-bold tracking-tight md:inline">{BRAND.nome}</span>
+            <span className="text-[17px] font-bold tracking-tight">{BRAND.nome}</span>
           </Link>
           <nav className="hidden gap-1 md:flex">
             {itens.map((i) => (

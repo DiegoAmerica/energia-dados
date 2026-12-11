@@ -64,26 +64,43 @@ export default function AvisosPush({ chavePublica, seguidas, descricao }: { chav
     carregando: "Verificando este aparelho…",
     "sem-suporte": "Este navegador não recebe notificações. No celular, instale o app pela tela inicial.",
     "iphone-instalar": "No iPhone, os avisos só funcionam com o app instalado: toque em Compartilhar → Adicionar à Tela de Início e abra por lá.",
-    bloqueado: "As notificações estão bloqueadas para este site. Libere nas configurações do navegador/celular.",
+    bloqueado: "As notificações estão bloqueadas para este site. Libere nas configurações do navegador ou do celular e volte aqui.",
     desligado: descricao ?? "Receba um aviso 7 dias antes, na véspera e no dia do reajuste das distribuidoras que você segue.",
-    ligado: `Notificações ligadas neste aparelho.${seguidas === undefined ? "" : seguidas ? ` Você segue ${seguidas} distribuidora(s).` : " Siga distribuidoras na lista (🔔) para receber."}`,
+    ligado: seguidas === undefined
+      ? "Este aparelho recebe o resumo diário de preços e os avisos de reajuste."
+      : seguidas ? `Você segue ${seguidas} distribuidora(s) e recebe o aviso 7 dias antes, na véspera e no dia do reajuste.`
+      : "Siga distribuidoras na lista (🔔) para receber os avisos de reajuste.",
+  };
+
+  const ligado = estado === "ligado";
+  const status: Record<Estado, [string, string]> = {
+    carregando: ["…", "text-muted"], "sem-suporte": ["Indisponível", "text-muted"],
+    "iphone-instalar": ["Instale o app", "text-ambar"], bloqueado: ["Bloqueado", "text-neg"],
+    desligado: ["Desligado", "text-muted"], ligado: ["Ligado", "text-pos"],
   };
 
   return (
-    <section className="cartao flex flex-wrap items-center gap-3 p-4">
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${estado === "ligado" ? "bg-gradient-to-br from-azul to-ciano text-sobre-grad" : "bg-[var(--surface-2)] text-muted"}`}>
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" />
-        </svg>
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold">Notificações neste aparelho</p>
-        <p className="text-sm text-muted">{texto[estado]}</p>
-        {msg && <p className="mt-1 text-sm text-ciano">{msg}</p>}
+    <section className="cartao space-y-3 p-4">
+      <div className="flex items-center gap-3">
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${ligado ? "bg-gradient-to-br from-azul to-ciano text-sobre-grad" : "bg-[var(--surface-2)] text-muted"}`}>
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" />
+          </svg>
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold leading-tight">Notificações neste aparelho</p>
+          <p className={`text-xs font-medium ${status[estado][1]}`}>{status[estado][0]}</p>
+        </div>
       </div>
-      {estado === "desligado" && <button className="btn" disabled={ocupado} onClick={ligar}>{ocupado ? "Ativando…" : "Ativar avisos"}</button>}
-      {estado === "ligado" && (
-        <div className="flex gap-2">
+
+      <p className="text-sm leading-relaxed text-muted">{texto[estado]}</p>
+      {msg && <p className="text-sm text-ciano">{msg}</p>}
+
+      {estado === "desligado" && (
+        <button className="btn w-full sm:w-auto" disabled={ocupado} onClick={ligar}>{ocupado ? "Ativando…" : "Ativar notificações"}</button>
+      )}
+      {ligado && (
+        <div className="grid grid-cols-2 gap-2 sm:flex">
           <button className="btn-ghost" disabled={ocupado} onClick={async () => setMsg(await enviarTeste())}>Testar</button>
           <button className="btn-ghost" disabled={ocupado} onClick={desligar}>Desligar</button>
         </div>
