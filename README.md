@@ -53,14 +53,32 @@ python -m pytest
 
 ## Banco
 
-O código é o mesmo para **Postgres** (produção) e **SQLite** (estudo). Em produção:
+O banco de produção é o **schema `energia` dentro do projeto Supabase `forja-avalanche`**,
+isolado das tabelas do `public`. A estrutura está em `sql/001_schema_energia.sql` e já foi
+aplicada. São dois usuários dedicados:
+
+| Usuário | Usado por | Pode |
+|---|---|---|
+| `etl_energia` | ETLs em Python / GitHub Actions / suas análises | ler e escrever só no schema `energia` |
+| `leitura_web` | site na Vercel | só ler o schema `energia` |
+
+Os dois foram criados **sem senha**. Defina as senhas no SQL Editor do Supabase:
+
+```sql
+ALTER ROLE etl_energia PASSWORD 'uma-senha-forte';
+ALTER ROLE leitura_web PASSWORD 'outra-senha-forte';
+```
+
+Connection string (Supabase → *Connect* → *Transaction pooler*, trocando o usuário):
 
 ```
-DATABASE_URL=postgresql+psycopg://usuario:senha@host:5432/banco
+DATABASE_URL=postgresql+psycopg://etl_energia.hucczkzhpdkhlorachrd:SENHA@<host-do-pooler>:6543/postgres
 DB_SCHEMA=energia
 ```
 
-As tabelas são criadas sozinhas na primeira execução (`python -m energia init-db` também cria).
+No site, o mesmo endereço com `leitura_web` e sem o `+psycopg`. O código também roda em
+SQLite (sem `DATABASE_URL`) para estudar offline.
+
 Toda carga é **upsert pela chave natural** (veja `primary_key` em `db.py`), então rodar
 de novo nunca duplica, só atualiza. Cada execução fica registrada em `etl_execucoes`.
 

@@ -14,7 +14,7 @@ from typing import Iterable
 
 import pandas as pd
 from sqlalchemy import (
-    Column, Date, DateTime, Integer, MetaData, Numeric, SmallInteger, String,
+    Column, Date, DateTime, Index, Integer, MetaData, Numeric, SmallInteger, String,
     Table, Text, create_engine, inspect, select, text,
 )
 from sqlalchemy.engine import Engine
@@ -99,6 +99,10 @@ precos_fornecedores = Table(
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
+# índices para as consultas do site (vigência das tarifas e PLD por mês)
+Index("ix_tarifas_vigencia", tarifas.c.data_inicio, tarifas.c.data_fim)
+Index("ix_pld_horario_mes", pld_horario.c.mes_referencia, pld_horario.c.submercado)
+
 # ------------------------------------------------------------------ LOG
 etl_execucoes = Table(
     "etl_execucoes", metadata,
@@ -140,8 +144,10 @@ def _criar_engine(url: str) -> Engine:
 def criar_tabelas(engine: Engine | None = None) -> None:
     engine = engine or get_engine()
     if engine.dialect.name == "postgresql" and config.DB_SCHEMA:
-        with engine.begin() as conn:
-            conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{config.DB_SCHEMA}"'))
+        # só cria se faltar: o usuário da ETL (etl_energia) não tem CREATE no banco
+        if config.DB_SCHEMA not in inspect(engine).get_schema_names():
+            with engine.begin() as conn:
+                conn.execute(text(f'CREATE SCHEMA "{config.DB_SCHEMA}"'))
     metadata.create_all(engine)
 
 

@@ -22,7 +22,7 @@ npm run dev                     # http://localhost:3000
 ## Publicar na Vercel
 
 1. Importe o repositório na Vercel com **Root Directory = `web`**.
-2. Variáveis de ambiente: `DATABASE_URL` (usuário só-leitura, veja `../sql/papel_leitura.sql`),
+2. Variáveis de ambiente: `DATABASE_URL` (usuário só-leitura, veja `../sql/001_schema_energia.sql`),
    `DB_SCHEMA=energia`, `SITE_USER` e `SITE_PASSWORD`.
 3. No celular, abra o site e use **Adicionar à tela inicial**. Ele abre como app.
 
