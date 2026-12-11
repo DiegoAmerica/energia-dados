@@ -72,11 +72,12 @@ ALTER ROLE leitura_web PASSWORD 'outra-senha-forte';
 Connection string (Supabase → *Connect* → *Transaction pooler*, trocando o usuário):
 
 ```
-DATABASE_URL=postgresql+psycopg://etl_energia.hucczkzhpdkhlorachrd:SENHA@<host-do-pooler>:6543/postgres
+DATABASE_URL=postgresql+psycopg://etl_energia.hucczkzhpdkhlorachrd:SENHA@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
 DB_SCHEMA=energia
 ```
 
-No site, o mesmo endereço com `leitura_web` e sem o `+psycopg`. O código também roda em
+As ETLs usam o pooler em **modo sessão (porta 5432)**, melhor para cargas longas. O site usa o
+**modo transação (porta 6543)**, com `leitura_web` e sem o `+psycopg`. O código também roda em
 SQLite (sem `DATABASE_URL`) para estudar offline.
 
 Toda carga é **upsert pela chave natural** (veja `primary_key` em `db.py`), então rodar
