@@ -9,8 +9,12 @@ Base de dados do setor elétrico para análise em Python:
 | CCEE – `pld_media_mensal` | PLD médio mensal oficial | diária (07:41) | `pld_mensal` |
 | Fornecedores | Cotações de energia (mercado livre) | a cada push em `data/precos/` | `precos_fornecedores` |
 
-Também tem o painel em Streamlit (**mapa do Brasil** com tarifa por estado, PLD e
-monitor de preços) e um notebook de exemplo para começar as análises.
+Duas camadas em cima do mesmo banco:
+
+- **`web/`**: site em Next.js na Vercel, feito para o celular, com o mapa do Brasil, PLD e o
+  monitor de preços. Veja `web/README.md`.
+- **Python**: ETLs, `energia.analise`, o notebook e um painel Streamlit (`app/`) para
+  explorar dados durante as análises.
 
 ```
 src/energia/
@@ -22,7 +26,9 @@ src/energia/
   pld.py              ETL de PLD horário + mensal
   precos.py           importador de cotações de fornecedores
   analise.py          funções de leitura para notebooks
-app/painel.py         painel Streamlit (mapa, PLD, preços)
+web/                  site Next.js (Vercel), mobile-first
+app/painel.py         painel Streamlit para exploração em Python
+sql/                  usuário só-leitura para o site
 notebooks/            exemplos de análise
 data/                 regras de UF, geojson dos estados, cotações (data/precos)
 templates/            modelo de CSV de cotação

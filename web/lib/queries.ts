@@ -1,0 +1,116 @@
+import "server-only";
+import { sql, T } from "./db";
+import { COMPONENTES, type Componente, type Estatistica } from "./format";
+
+/* ------------------------------------------------------------------ tarifas */
+
+export type Combo = { tipo_tarifa: string; classe_tensao: string; mod_tarifaria: string };
+
+/** Combinações tipo × classe × modalidade vigentes na data (para os filtros). */
+export async function combosVigentes(dia: string): Promise<Combo[]> {
+  return sql<Combo[]>`
+    SELECT DISTINCT tipo_tarifa, classe_tensao, mod_tarifaria
+    FROM ${T("tarifas")}
+    WHERE data_inicio <= ${dia} AND data_fim >= ${dia}
+    ORDER BY 1, 2, 3`;
+}
+
+export type FiltroTarifa = {
+  dia: string; tipo: string; classe: string; mod: string; comp: Componente;
+};
+
+export type ValorUF = { uf: string; valor: number; minimo: number; maximo: number; n: number };
+
+export async function tarifaPorUF(f: FiltroTarifa, est: Estatistica): Promise<ValorUF[]> {
+  const col = sql(f.comp);                     // nome de coluna validado (whitelist)
+  const agg = sql.unsafe(est);                 // avg | min | max (whitelist)
+  return sql<ValorUF[]>`
+    SELECT d.uf,
+           round(${agg}(t.${col})::numeric, 2)::float AS valor,
+           min(t.${col})::float AS minimo,
+           max(t.${col})::float AS maximo,
+           count(DISTINCT t.distribuidora)::int AS n
+    FROM ${T("tarifas")} t
+    JOIN ${T("distribuidoras")} d ON d.sigla = t.distribuidora
+    WHERE t.data_inicio <= ${f.dia} AND t.data_fim >= ${f.dia}
+      AND t.tipo_tarifa = ${f.tipo} AND t.classe_tensao = ${f.classe}
+      AND t.mod_tarifaria = ${f.mod}
+      AND t.${col} IS NOT NULL AND t.${col} <> 0
+      AND d.uf IS NOT NULL
+    GROUP BY d.uf
+    ORDER BY valor DESC`;
+}
+
+export type LinhaDistribuidora = {
+  distribuidora: string; nome: string | null; uf: string | null;
+  data_inicio: string; data_fim: string;
+} & Record<Componente, number | null>;
+
+export async function distribuidorasVigentes(f: FiltroTarifa, uf?: string) {
+  const col = sql(f.comp);
+  return sql<LinhaDistribuidora[]>`
+    SELECT t.distribuidora, d.nome, d.uf, t.data_inicio, t.data_fim,
+           ${sql(Object.keys(COMPONENTES).map((c) => `t.${c}`))}
+    FROM ${T("tarifas")} t
+    LEFT JOIN ${T("distribuidoras")} d ON d.sigla = t.distribuidora
+    WHERE t.data_inicio <= ${f.dia} AND t.data_fim >= ${f.dia}
+      AND t.tipo_tarifa = ${f.tipo} AND t.classe_tensao = ${f.classe}
+      AND t.mod_tarifaria = ${f.mod}
+      AND t.${col} IS NOT NULL AND t.${col} <> 0
+      ${uf ? sql`AND d.uf = ${uf}` : sql``}
+    ORDER BY t.${col} DESC`;
+}
+
+/* ------------------------------------------------------------------ PLD */
+
+export type PldMes = { submercado: string; mes_referencia: string; pld_medio: number };
+
+export async function pldMensal(): Promise<PldMes[]> {
+  return sql<PldMes[]>`
+    SELECT submercado, mes_referencia, pld_medio
+    FROM ${T("pld_mensal")} ORDER BY mes_referencia, submercado`;
+}
+
+export type PldHora = { dia: number; hora: number; pld: number };
+
+export async function pldHorarioMes(mes: string, sub: string): Promise<PldHora[]> {
+  return sql<PldHora[]>`
+    SELECT extract(day FROM data)::int AS dia, hora, pld
+    FROM ${T("pld_horario")}
+    WHERE mes_referencia = ${mes} AND submercado = ${sub}
+    ORDER BY data, hora`;
+}
+
+export async function pldUltimoDia(): Promise<{ data: string; submercado: string; media: number; max: number; min: number }[]> {
+  return sql`
+    SELECT data, submercado, avg(pld)::float AS media, max(pld)::float AS max, min(pld)::float AS min
+    FROM ${T("pld_horario")}
+    WHERE data = (SELECT max(data) FROM ${T("pld_horario")})
+    GROUP BY data, submercado`;
+}
+
+/* ------------------------------------------------------------------ preços */
+
+export type Cotacao = {
+  data_cotacao: string; fornecedor: string; submercado: string; tipo_energia: string;
+  periodo_inicio: string; periodo_fim: string; produto: string; preco: number;
+  flexibilidade: string | null; modulacao: string | null; validade: string | null;
+  origem: string | null; observacao: string | null;
+};
+
+export async function opcoesPrecos(): Promise<{ submercado: string; tipo_energia: string; n: number }[]> {
+  return sql`
+    SELECT submercado, tipo_energia, count(*)::int AS n
+    FROM ${T("precos_fornecedores")} GROUP BY 1, 2 ORDER BY 1, 2`;
+}
+
+export async function cotacoes(sub: string, tipo: string, dias: number): Promise<Cotacao[]> {
+  return sql<Cotacao[]>`
+    SELECT data_cotacao, fornecedor, submercado, tipo_energia, periodo_inicio, periodo_fim,
+           produto, preco, flexibilidade, modulacao, validade, origem, observacao
+    FROM ${T("precos_fornecedores")}
+    WHERE submercado = ${sub} AND tipo_energia = ${tipo}
+      AND data_cotacao >= (SELECT max(data_cotacao) FROM ${T("precos_fornecedores")})
+                          - ${dias}::int
+    ORDER BY data_cotacao`;
+}

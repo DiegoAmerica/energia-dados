@@ -1,0 +1,169 @@
+import Filtros, { type CampoFiltro } from "@/components/Filtros";
+import MapaTarifas from "@/components/MapaTarifas";
+import { Kpi, Vazio } from "@/components/ui";
+import {
+  COMPONENTES, ESTATISTICAS, dataBR, hojeBR, num, type Componente, type Estatistica,
+} from "@/lib/format";
+import { combosVigentes, distribuidorasVigentes, tarifaPorUF } from "@/lib/queries";
+
+export const dynamic = "force-dynamic";
+
+type SP = Promise<Record<string, string | undefined>>;
+
+const escolher = (lista: string[], pedido?: string, preferido?: string) =>
+  pedido && lista.includes(pedido) ? pedido
+    : preferido && lista.includes(preferido) ? preferido : lista[0];
+
+export default async function PaginaTarifas({ searchParams }: { searchParams: SP }) {
+  const sp = await searchParams;
+  const dia = sp.dia && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) ? sp.dia : hojeBR();
+
+  const combos = await combosVigentes(dia);
+  if (!combos.length) {
+    return <Vazio titulo="Sem tarifas vigentes nessa data"
+                  texto="Rode a ETL de tarifas (python -m energia tarifas) ou escolha outra data." />;
+  }
+
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  const tipo = escolher(uniq(combos.map((c) => c.tipo_tarifa)), sp.tipo, "-");
+  const classes = uniq(combos.filter((c) => c.tipo_tarifa === tipo).map((c) => c.classe_tensao));
+  const classe = escolher(classes, sp.classe, "A4");
+  const mods = uniq(combos.filter((c) => c.tipo_tarifa === tipo && c.classe_tensao === classe)
+    .map((c) => c.mod_tarifaria));
+  const mod = escolher(mods, sp.mod, "Verde");
+  const comp = (sp.comp && sp.comp in COMPONENTES ? sp.comp : "tusd_encargos_fp") as Componente;
+  const est = (sp.est && sp.est in ESTATISTICAS ? sp.est : "avg") as Estatistica;
+  const uf = sp.uf && /^[A-Z]{2}$/.test(sp.uf) ? sp.uf : undefined;
+  const { rotulo, unidade } = COMPONENTES[comp];
+
+  const filtro = { dia, tipo, classe, mod, comp };
+  const [porUf, lista] = await Promise.all([
+    tarifaPorUF(filtro, est),
+    distribuidorasVigentes(filtro, uf),
+  ]);
+
+  const campos: CampoFiltro[] = [
+    { tipo: "data", nome: "dia", rotulo: "Vigente em", valor: dia },
+    { tipo: "select", nome: "tipo", rotulo: "Tipo de tarifa", valor: tipo, limpa: ["classe", "mod"],
+      opcoes: uniq(combos.map((c) => c.tipo_tarifa)).map((t) => ({ valor: t, rotulo: t === "-" ? "Convencional" : t })) },
+    { tipo: "select", nome: "classe", rotulo: "Classe de tensão", valor: classe, limpa: ["mod"],
+      opcoes: classes.map((c) => ({ valor: c, rotulo: c })) },
+    { tipo: "select", nome: "mod", rotulo: "Modalidade", valor: mod,
+      opcoes: mods.map((m) => ({ valor: m, rotulo: m })) },
+    { tipo: "chips", nome: "comp", rotulo: "Componente", valor: comp,
+      opcoes: Object.entries(COMPONENTES).map(([k, v]) => ({ valor: k, rotulo: v.rotulo })) },
+    { tipo: "chips", nome: "est", rotulo: "Valor do estado", valor: est,
+      opcoes: Object.entries(ESTATISTICAS).map(([k, v]) => ({ valor: k, rotulo: v })) },
+  ];
+
+  const media = porUf.length ? porUf.reduce((s, d) => s + d.valor, 0) / porUf.length : null;
+  const semUf = lista.filter((l) => !l.uf).length;
+  const maxValor = Math.max(...porUf.map((d) => d.valor), 1);
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Tarifas por estado</h1>
+        <p className="text-sm text-gray-500">
+          {rotulo} · {classe} {mod} · {tipo === "-" ? "convencional" : tipo} · {dataBR(dia)}
+        </p>
+      </div>
+
+      <details className="cartao group p-4 [&_summary::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between">
+          <span className="font-semibold">Filtros</span>
+          <span className="truncate pl-3 text-sm text-gray-500">
+            {classe} · {mod} · {rotulo} <span className="inline-block transition group-open:rotate-180">▾</span>
+          </span>
+        </summary>
+        <div className="mt-4"><Filtros campos={campos} /></div>
+      </details>
+
+      {!porUf.length ? (
+        <Vazio titulo={`${rotulo} não se aplica a ${classe} ${mod}`}
+               texto="Escolha outro componente (ex.: a Verde não tem demanda de ponta)." />
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-3">
+            <Kpi rotulo={`${ESTATISTICAS[est]} Brasil`} valor={num(media)} sub={unidade} />
+            <Kpi rotulo="Maior" valor={num(porUf[0].valor)} sub={porUf[0].uf} />
+            <Kpi rotulo="Menor" valor={num(porUf.at(-1)!.valor)} sub={porUf.at(-1)!.uf} />
+          </div>
+
+          <section className="cartao p-2">
+            <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf} />
+            <p className="px-2 pb-2 text-center text-xs text-gray-400">
+              Toque num estado para ver as distribuidoras · {unidade} · fonte ANEEL
+            </p>
+          </section>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <section className="cartao p-4">
+              <h2 className="mb-3 font-semibold">Ranking dos estados</h2>
+              <ol className="space-y-1.5">
+                {porUf.map((d, i) => (
+                  <li key={d.uf}>
+                    <a href={`?${new URLSearchParams({ ...cleanSp(sp), uf: d.uf })}#distribuidoras`}
+                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 ${d.uf === uf ? "bg-amber-50" : ""}`}>
+                      <span className="w-5 text-right text-xs text-gray-400 num">{i + 1}</span>
+                      <span className="w-7 text-sm font-semibold">{d.uf}</span>
+                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
+                        <span className="block h-full rounded-full bg-marca" style={{ width: `${(d.valor / maxValor) * 100}%` }} />
+                      </span>
+                      <span className="w-20 text-right text-sm num">{num(d.valor)}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section id="distribuidoras" className="cartao scroll-mt-4 p-4">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="font-semibold">
+                  Distribuidoras{uf ? ` · ${uf}` : ""} <span className="text-sm font-normal text-gray-400">({lista.length})</span>
+                </h2>
+                {uf && <a href={`?${new URLSearchParams(cleanSp(sp, ["uf"]))}`} className="text-sm text-marca-escura">ver todas</a>}
+              </div>
+              <ul className="divide-y divide-gray-100">
+                {lista.map((l) => (
+                  <li key={l.distribuidora} className="py-2.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{l.nome ?? l.distribuidora}</p>
+                        <p className="text-xs text-gray-400">
+                          {l.distribuidora} · {l.uf ?? "sem UF"} · {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
+                        </p>
+                      </div>
+                      <p className="shrink-0 text-lg font-semibold num">{num(l[comp])}</p>
+                    </div>
+                    <details className="mt-1 text-xs text-gray-500">
+                      <summary className="cursor-pointer select-none">todos os componentes</summary>
+                      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
+                        {Object.entries(COMPONENTES).map(([k, v]) => (
+                          <div key={k} className="flex justify-between">
+                            <dt>{v.rotulo}</dt><dd className="num">{num(l[k as Componente])}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+              {semUf > 0 && (
+                <p className="mt-2 text-xs text-amber-700">
+                  {semUf} distribuidora(s) sem UF ficam fora do mapa — preencha data/distribuidoras_uf_manual.csv.
+                </p>
+              )}
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function cleanSp(sp: Record<string, string | undefined>, tirar: string[] = []) {
+  return Object.fromEntries(
+    Object.entries(sp).filter(([k, v]) => v != null && !tirar.includes(k)),
+  ) as Record<string, string>;
+}
