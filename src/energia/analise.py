@@ -154,3 +154,33 @@ def depara_distribuidoras() -> dict[str, str]:
     """{sigla ANEEL: nome do dia a dia}. Ex.: df["nome"] = df["distribuidora"].map(an.depara_distribuidoras())"""
     df = db.ler_tabela("distribuidoras_depara")
     return dict(zip(df["de"], df["para"]))
+
+
+# ---------------------------------------------------------------- tributos
+def pis_cofins(distribuidora=None, inicio=None, fim=None) -> pd.DataFrame:
+    """PIS/COFINS mensal por distribuidora (fração: 0.0547 = 5,47%).
+
+    `distribuidora` é o nome do dia a dia (CEMIG, ENEL SP...). Junte com as tarifas por
+    `depara_distribuidoras()`.
+    """
+    df = _tipos(db.ler_tabela("pis_cofins"), datas=("competencia",), nums=("aliquota",))
+    if distribuidora:
+        df = df[df["distribuidora"] == str(distribuidora).upper()]
+    if inicio:
+        df = df[df["competencia"] >= pd.Timestamp(str(inicio)[:7] + "-01")]
+    if fim:
+        df = df[df["competencia"] <= pd.Timestamp(str(fim)[:7] + "-01")]
+    return df.sort_values(["distribuidora", "competencia"]).reset_index(drop=True)
+
+
+def icms(uf=None, classe=None, em=None) -> pd.DataFrame:
+    """ICMS por UF × classe. Com `em`, só a alíquota vigente naquela data."""
+    df = _tipos(db.ler_tabela("icms"), datas=("inicio_vigencia",), nums=("aliquota",))
+    if uf:
+        df = df[df["uf"] == str(uf).upper()]
+    if classe:
+        df = df[df["classe"] == str(classe).upper()]
+    if em is not None:
+        df = df[df["inicio_vigencia"] <= pd.Timestamp(em)]
+        df = df.sort_values("inicio_vigencia").groupby(["uf", "classe"], as_index=False).last()
+    return df.sort_values(["uf", "classe", "inicio_vigencia"]).reset_index(drop=True)

@@ -51,7 +51,7 @@ export default function Nav({ nome, admin, temaInicial }: { nome: string; admin:
     ...(admin ? [{ href: "/app/admin", rotulo: "Admin", icone: ICONES.admin }] : []),
   ];
   const ativo = (href: string) =>
-    href === "/app" ? rota === "/app" || rota.startsWith("/app/reajustes") || rota.startsWith("/app/bandeiras") : rota.startsWith(href);
+    href === "/app" ? rota === "/app" || rota.startsWith("/app/reajustes") || rota.startsWith("/app/bandeiras") || rota.startsWith("/app/tributos") : rota.startsWith(href);
   const primeiroNome = nome.split(" ")[0];
 
   return (

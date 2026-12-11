@@ -5,6 +5,7 @@
   python -m energia pld [--desde 2021] [--arquivo-horario x.csv] [--arquivo-mensal y.csv]
   python -m energia bandeiras [--arquivo bruto.csv]
   python -m energia precos data/precos/*.csv
+  python -m energia tributos [--pis pis_cofins.csv] [--icms icms.csv]
   python -m energia distribuidoras        # lista as que estão sem UF
 """
 from __future__ import annotations
@@ -33,6 +34,10 @@ def main(argv=None) -> int:
     b = sub.add_parser("bandeiras", help="ETL de bandeiras tarifárias ANEEL (upsert)")
     b.add_argument("--arquivo", help="usa um CSV bruto em vez da API")
 
+    tr = sub.add_parser("tributos", help="importa PIS/COFINS e ICMS (CSV com ';')")
+    tr.add_argument("--pis")
+    tr.add_argument("--icms")
+
     pr = sub.add_parser("precos", help="importa CSV/XLSX de cotações")
     pr.add_argument("arquivos", nargs="+")
 
@@ -54,6 +59,9 @@ def main(argv=None) -> int:
     elif a.cmd == "bandeiras":
         from energia import bandeiras
         bandeiras.executar(arquivo_bruto=a.arquivo)
+    elif a.cmd == "tributos":
+        from energia import tributos
+        tributos.importar(pis=a.pis, icms=a.icms)
     elif a.cmd == "precos":
         from energia import precos
         precos.importar(*a.arquivos)

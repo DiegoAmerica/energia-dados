@@ -132,6 +132,27 @@ distribuidoras_depara = Table(
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
+# ------------------------------------------------------------------ TRIBUTOS
+# alíquotas em fração (0.0547 = 5,47%)
+pis_cofins = Table(
+    "pis_cofins", metadata,
+    Column("competencia", Date, primary_key=True),             # 1º dia do mês
+    Column("distribuidora", String(80), primary_key=True),     # nome do dia a dia (= distribuidoras_depara.para)
+    Column("aliquota", Numeric(9, 6), nullable=False),         # PIS + COFINS efetivos
+    Column("cod_origem", Integer),                             # cod_sql do sistema de origem
+    Column("atualizado_em", DateTime, nullable=False, default=_agora),
+)
+
+icms = Table(
+    "icms", metadata,
+    Column("uf", String(2), primary_key=True),
+    Column("classe", String(40), primary_key=True),            # COMERCIAL, INDUSTRIAL, RURAL...
+    Column("inicio_vigencia", Date, primary_key=True),
+    Column("aliquota", Numeric(9, 6), nullable=False),
+    Column("cod_origem", Integer),
+    Column("atualizado_em", DateTime, nullable=False, default=_agora),
+)
+
 # ------------------------------------------------------------------ BANDEIRAS
 bandeiras = Table(
     "bandeiras", metadata,
