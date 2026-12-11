@@ -5,6 +5,9 @@ import { NOME_SUB, dataBR, hojeBR, num } from "@/lib/format";
 import { cotacoes, cotacoesSegmento, opcoesPrecos, pldMensal, type Cotacao } from "@/lib/queries";
 import { montarTabelas } from "@/lib/tabela-precos";
 import TabelaPrecos from "@/components/TabelaPrecos";
+import AvisoPrecos from "@/components/AvisoPrecos";
+import AvisosPush from "@/components/AvisosPush";
+import { prefPrecos } from "@/lib/avisos-precos";
 
 import { exigirUsuario } from "@/lib/auth";
 
@@ -17,7 +20,7 @@ const JANELAS = ["30", "60", "90", "180", "365"];
 const SEGMENTOS: Record<string, string> = { atacado: "Atacado", varejo: "Varejo" };
 
 export default async function PaginaPrecos({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await exigirUsuario("/app/precos");
+  const u = await exigirUsuario("/app/precos");
   const sp = await searchParams;
   const opcoes = await opcoesPrecos();
   if (!opcoes.length) {
@@ -34,8 +37,9 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
   const tipo = sp.tipo && tipos.includes(sp.tipo) ? sp.tipo : tipos.includes("CONV") ? "CONV" : tipos[0];
   const janela = sp.dias && JANELAS.includes(sp.dias) ? sp.dias : "60";
 
-  const [lista, mensal, doSegmento] = await Promise.all([
+  const [lista, mensal, doSegmento, pref] = await Promise.all([
     cotacoes(segmento, sub, tipo, Number(janela)), pldMensal(), cotacoesSegmento(segmento, Number(janela)),
+    prefPrecos(u.id),
   ]);
   const anoVigente = Number(hojeBR().slice(0, 4));
   const tabelas = montarTabelas(doSegmento, anoVigente, 5);
@@ -168,6 +172,9 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
           </div>
         </>
       )}
+      <AvisosPush chavePublica={process.env.VAPID_PUBLIC_KEY ?? ""}
+                  descricao="Ative neste aparelho para receber o resumo diário de preços e os avisos de reajuste." />
+      <AvisoPrecos ativo={pref.ativo} segmento={pref.segmento} submercados={pref.submercados} />
     </div>
   );
 }

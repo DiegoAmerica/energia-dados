@@ -33,7 +33,7 @@ const meses = (ini: string, fim: string) => {
 };
 
 /** Preço de um fornecedor num ano, a partir das cotações dele (já filtradas por sub e tipo). */
-function precoAnual(cots: CotacaoBase[], ano: number): number | null {
+export function precoAnual(cots: CotacaoBase[], ano: number): number | null {
   const ini = `${ano}-01-01`, fim = `${ano}-12-31`;
   const anual = cots.find((c) => c.periodo_inicio === ini && c.periodo_fim === fim);
   if (anual) return anual.preco;
@@ -90,4 +90,42 @@ export function montarTabelas(cotacoes: CotacaoBase[], anoInicial: number, nAnos
     });
     return { submercado, anos, colunas };
   });
+}
+
+export type MelhorAno = { ano: number; preco: number; fornecedor: string };
+export type MelhoresTipo = { tipo: string; anos: (MelhorAno | null)[] };
+
+/** Ultima cotação de cada fornecedor × sub × tipo × período. */
+function maisRecentes(cotacoes: CotacaoBase[]): CotacaoBase[] {
+  const ultima = new Map<string, CotacaoBase>();
+  for (const c of [...cotacoes].sort((a, b) => a.data_cotacao.localeCompare(b.data_cotacao))) {
+    ultima.set([c.fornecedor, c.submercado, c.tipo_energia, c.periodo_inicio, c.periodo_fim].join("|"), c);
+  }
+  return [...ultima.values()];
+}
+
+/**
+ * Melhor (menor) preço de cada ano, por tipo de energia, num submercado — ano a ano,
+ * podendo ser um fornecedor diferente em cada ano (é o que vai no aviso diário).
+ */
+export function melhoresPorAno(cotacoes: CotacaoBase[], submercado: string, anoInicial: number, nAnos = 5): MelhoresTipo[] {
+  const anos = Array.from({ length: nAnos }, (_, i) => anoInicial + i);
+  const doSub = maisRecentes(cotacoes).filter((c) => c.submercado === submercado);
+  const rank = (t: string) => (ORDEM_TIPOS.includes(t) ? ORDEM_TIPOS.indexOf(t) : 99);
+  const tipos = [...new Set(doSub.map((c) => c.tipo_energia))].sort((a, b) => rank(a) - rank(b));
+  return tipos.map((tipo) => {
+    const doTipo = doSub.filter((c) => c.tipo_energia === tipo);
+    const fornecedores = [...new Set(doTipo.map((c) => c.fornecedor))];
+    return {
+      tipo,
+      anos: anos.map((ano) => {
+        let melhor: MelhorAno | null = null;
+        for (const f of fornecedores) {
+          const p = precoAnual(doTipo.filter((c) => c.fornecedor === f), ano);
+          if (p != null && (!melhor || p < melhor.preco)) melhor = { ano, preco: p, fornecedor: f };
+        }
+        return melhor;
+      }),
+    };
+  }).filter((t) => t.anos.some(Boolean));
 }

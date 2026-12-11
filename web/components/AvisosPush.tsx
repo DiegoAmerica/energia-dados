@@ -10,8 +10,8 @@ const chaveBytes = (b64: string) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
-/** Liga/desliga os avisos de reajuste neste aparelho (Web Push). */
-export default function AvisosPush({ chavePublica, seguidas }: { chavePublica: string; seguidas: number }) {
+/** Liga/desliga as notificações neste aparelho (Web Push): reajustes e resumo de preços. */
+export default function AvisosPush({ chavePublica, seguidas, descricao }: { chavePublica: string; seguidas?: number; descricao?: string }) {
   const [estado, setEstado] = useState<Estado>("carregando");
   const [msg, setMsg] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -65,8 +65,8 @@ export default function AvisosPush({ chavePublica, seguidas }: { chavePublica: s
     "sem-suporte": "Este navegador não recebe notificações. No celular, instale o app pela tela inicial.",
     "iphone-instalar": "No iPhone, os avisos só funcionam com o app instalado: toque em Compartilhar → Adicionar à Tela de Início e abra por lá.",
     bloqueado: "As notificações estão bloqueadas para este site. Libere nas configurações do navegador/celular.",
-    desligado: "Receba um aviso 7 dias antes, na véspera e no dia do reajuste das distribuidoras que você segue.",
-    ligado: `Avisos ligados neste aparelho.${seguidas ? ` Você segue ${seguidas} distribuidora(s).` : " Siga distribuidoras na lista (🔔) para receber."}`,
+    desligado: descricao ?? "Receba um aviso 7 dias antes, na véspera e no dia do reajuste das distribuidoras que você segue.",
+    ligado: `Notificações ligadas neste aparelho.${seguidas === undefined ? "" : seguidas ? ` Você segue ${seguidas} distribuidora(s).` : " Siga distribuidoras na lista (🔔) para receber."}`,
   };
 
   return (
@@ -77,7 +77,7 @@ export default function AvisosPush({ chavePublica, seguidas }: { chavePublica: s
         </svg>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">Avisos de reajuste</p>
+        <p className="font-semibold">Notificações neste aparelho</p>
         <p className="text-sm text-muted">{texto[estado]}</p>
         {msg && <p className="mt-1 text-sm text-ciano">{msg}</p>}
       </div>

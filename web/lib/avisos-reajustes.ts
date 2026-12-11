@@ -1,26 +1,16 @@
-import { NextResponse } from "next/server";
-import { sql, T } from "@/lib/db";
-import { dataBR, hojeBR } from "@/lib/format";
-import { enviarParaUsuario } from "@/lib/push";
-import { listarReajustes } from "@/lib/queries-reajustes";
+import "server-only";
+import { sql, T } from "./db";
+import { dataBR } from "./format";
+import { enviarParaUsuario } from "./push";
+import { listarReajustes } from "./queries-reajustes";
 
-// Chamada pela Vercel todo dia (vercel.json → crons). Avisa quem segue cada distribuidora
-// 7 dias antes, na véspera e no dia do reajuste. Cada aviso sai uma única vez
-// (energia.notificacoes_enviadas), então rodar de novo no mesmo dia não duplica.
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
+// Avisa quem segue cada distribuidora 7 dias antes, na véspera e no dia do reajuste.
+// Cada aviso sai uma única vez (energia.notificacoes_enviadas).
 const ANTECEDENCIAS = [7, 1, 0];
 
-export async function GET(req: Request) {
-  const segredo = process.env.CRON_SECRET;
-  if (!segredo || req.headers.get("authorization") !== `Bearer ${segredo}`) {
-    return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
-  }
-
-  const hoje = hojeBR();
+export async function avisarReajustes(hoje: string) {
   const reajustes = (await listarReajustes(hoje)).filter((r) => ANTECEDENCIAS.includes(r.dias));
-  if (!reajustes.length) return NextResponse.json({ hoje, avisos: 0 });
+  if (!reajustes.length) return { reajustes: 0, usuarios: 0, enviados: 0 };
 
   // quem segue cada distribuidora, tem aparelho inscrito e ainda não recebeu este aviso
   const pendentes = await sql<{ usuario_id: number; sigla: string }[]>`
@@ -60,5 +50,5 @@ export async function GET(req: Request) {
       }
     }
   }
-  return NextResponse.json({ hoje, reajustes: reajustes.length, usuarios: porUsuario.size, enviados });
+  return { reajustes: reajustes.length, usuarios: porUsuario.size, enviados };
 }

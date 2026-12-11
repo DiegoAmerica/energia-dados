@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
   "crons": [
-    { "path": "/api/cron/aniversarios", "schedule": "17 11 * * *" }
+    { "path": "/api/cron/diario", "schedule": "17 10 * * *" }
   ]
 }
