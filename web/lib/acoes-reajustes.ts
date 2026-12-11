@@ -80,7 +80,7 @@ export async function salvarAvisoPrecos(form: FormData): Promise<void> {
   const submercados = subs.length ? subs : ["SE/CO"];
   await sql`
     INSERT INTO ${T("avisos_precos")} (usuario_id, ativo, segmento, submercados, atualizado_em)
-    VALUES (${u.id}, ${ativo}, ${segmento}, ${submercados}, now())
+    VALUES (${u.id}, ${ativo}, ${segmento}, string_to_array(${submercados.join(",")}, ','), now())
     ON CONFLICT (usuario_id) DO UPDATE
       SET ativo = EXCLUDED.ativo, segmento = EXCLUDED.segmento,
           submercados = EXCLUDED.submercados, atualizado_em = now()`;

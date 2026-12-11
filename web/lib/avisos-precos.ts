@@ -14,10 +14,17 @@ const ROTULO_TIPO: Record<string, string> = {
 const nomeForn = (f: string) => f.charAt(0) + f.slice(1).toLowerCase();
 const preco = (v: number) => Math.round(v).toLocaleString("pt-BR");
 
+// Com fetch_types: false (ver db.ts) o postgres.js não converte arrays: TEXT[] chegaria
+// como o texto "{SE/CO,S}". Por isso a lista vem do banco já como texto separado por vírgula.
+const lista = (s: string | null) => (s ? s.split(",").filter(Boolean) : []);
+
 export async function prefPrecos(usuarioId: number): Promise<PrefPrecos> {
-  const [p] = await sql<PrefPrecos[]>`
-    SELECT ativo, segmento, submercados FROM ${T("avisos_precos")} WHERE usuario_id = ${usuarioId}`;
-  return p ?? PREF_PADRAO;
+  const [p] = await sql<{ ativo: boolean; segmento: string; subs: string | null }[]>`
+    SELECT ativo, segmento, array_to_string(submercados, ',') AS subs
+    FROM ${T("avisos_precos")} WHERE usuario_id = ${usuarioId}`;
+  if (!p) return PREF_PADRAO;
+  const submercados = lista(p.subs);
+  return { ativo: p.ativo, segmento: p.segmento, submercados: submercados.length ? submercados : ["SE/CO"] };
 }
 
 /**
@@ -50,12 +57,16 @@ export async function montarAvisosPrecos(pref: PrefPrecos, hoje: string): Promis
 
 /** Rodado pelo cron diário: manda o resumo para quem ligou o aviso (uma vez por dia). */
 export async function avisarPrecos(hoje: string) {
-  const alvos = await sql<({ usuario_id: number } & PrefPrecos)[]>`
-    SELECT a.usuario_id, a.ativo, a.segmento, a.submercados
+  const linhas = await sql<{ usuario_id: number; ativo: boolean; segmento: string; subs: string | null }[]>`
+    SELECT a.usuario_id, a.ativo, a.segmento, array_to_string(a.submercados, ',') AS subs
     FROM ${T("avisos_precos")} a
     JOIN ${T("usuarios")} u ON u.id = a.usuario_id AND u.status = 'ativo'
     WHERE a.ativo AND (a.ultimo_envio IS NULL OR a.ultimo_envio < ${hoje})
       AND EXISTS (SELECT 1 FROM ${T("push_inscricoes")} p WHERE p.usuario_id = a.usuario_id)`;
+  const alvos = linhas.map((l) => ({
+    usuario_id: l.usuario_id, ativo: l.ativo, segmento: l.segmento,
+    submercados: lista(l.subs).length ? lista(l.subs) : ["SE/CO"],
+  }));
   let enviados = 0;
   const cache = new Map<string, Aviso[]>();
   for (const a of alvos) {

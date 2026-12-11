@@ -10,7 +10,7 @@ export default function AvisoPrecos({ ativo, segmento, submercados }: {
 }) {
   const [on, setOn] = useState(ativo);
   const [seg, setSeg] = useState(segmento);
-  const [subs, setSubs] = useState<string[]>(submercados);
+  const [subs, setSubs] = useState<string[]>(Array.isArray(submercados) && submercados.length ? submercados : ["SE/CO"]);
   const [msg, setMsg] = useState<string | null>(null);
   const [pendente, iniciar] = useTransition();
 
