@@ -1,0 +1,12 @@
+[project]
+name = "energia-dados"
+version = "0.1.0"
+description = "Base de dados do setor elétrico: tarifas ANEEL, PLD CCEE e preços de fornecedores"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

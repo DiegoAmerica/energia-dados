@@ -1,0 +1,116 @@
+"""Funções de leitura prontas para análise em Python / notebook.
+
+Tudo devolve pandas.DataFrame com números em float e datas em datetime64,
+para você usar direto em groupby, merge, gráficos etc.
+
+    from energia import analise as an
+    t = an.tarifas_vigentes("2026-12-01", classe_tensao="A4", mod_tarifaria="Verde")
+    pld = an.pld_mensal(submercado="SE/CO")
+"""
+from __future__ import annotations
+
+from datetime import date
+
+import pandas as pd
+
+from energia import db
+from energia.tarifas import COLS_VALOR, expandir_mensal  # noqa: F401  (reexporta)
+
+VALORES = [c.lower() for c in COLS_VALOR]
+
+ROTULOS = {
+    "dem_p": "Demanda Ponta (R$/kW)",
+    "dem_fp": "Demanda Fora Ponta (R$/kW)",
+    "tusd_encargos_p": "TUSD Encargos Ponta (R$/MWh)",
+    "tusd_encargos_fp": "TUSD Encargos Fora Ponta (R$/MWh)",
+    "te_p": "TE Ponta (R$/MWh)",
+    "te_fp": "TE Fora Ponta (R$/MWh)",
+    "reativa": "Reativa (R$/MWh)",
+}
+
+
+def _tipos(df: pd.DataFrame, datas=(), nums=()) -> pd.DataFrame:
+    for c in datas:
+        if c in df:
+            df[c] = pd.to_datetime(df[c])
+    for c in nums:
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce").astype(float)
+    return df
+
+
+# ---------------------------------------------------------------- tarifas
+def tarifas(**filtros) -> pd.DataFrame:
+    """Base completa de tarifas + UF/submercado da distribuidora.
+
+    filtros: distribuidora, classe_tensao, mod_tarifaria, tipo_tarifa, uf, submercado
+    (valor único ou lista).
+    """
+    t = db.ler_tabela("tarifas")
+    d = db.ler_tabela("distribuidoras")[["sigla", "uf", "submercado", "nome"]]
+    t = t.merge(d, left_on="distribuidora", right_on="sigla", how="left").drop(columns="sigla")
+    t = _tipos(t, datas=["data_inicio", "data_fim"], nums=VALORES)
+    for col, val in filtros.items():
+        if val is None:
+            continue
+        t = t[t[col].isin(val if isinstance(val, (list, tuple, set)) else [val])]
+    return t.reset_index(drop=True)
+
+
+def tarifas_vigentes(em: str | date | None = None, **filtros) -> pd.DataFrame:
+    """Tarifas vigentes numa data (padrão: hoje)."""
+    dia = pd.Timestamp(em or date.today())
+    t = tarifas(**filtros)
+    return t[(t["data_inicio"] <= dia) & (t["data_fim"] >= dia)].reset_index(drop=True)
+
+
+def tarifa_por_uf(em=None, componente: str = "tusd_encargos_fp",
+                  estatistica: str = "mean", **filtros) -> pd.DataFrame:
+    """Uma linha por UF: estatística do componente entre as distribuidoras do estado."""
+    t = tarifas_vigentes(em, **filtros).dropna(subset=["uf", componente])
+    t = t[t[componente] != 0]
+    return (t.groupby("uf")
+             .agg(valor=(componente, estatistica), minimo=(componente, "min"),
+                  maximo=(componente, "max"), distribuidoras=("distribuidora", "nunique"))
+             .reset_index())
+
+
+# ---------------------------------------------------------------- PLD
+def pld_horario(inicio=None, fim=None, submercado=None) -> pd.DataFrame:
+    where, p = [], {}
+    if inicio:
+        where.append("data >= :ini"); p["ini"] = pd.Timestamp(inicio).date()
+    if fim:
+        where.append("data <= :fim"); p["fim"] = pd.Timestamp(fim).date()
+    if submercado:
+        where.append("submercado = :sub"); p["sub"] = submercado
+    df = db.ler_tabela("pld_horario", where=" AND ".join(where), params=p)
+    df = _tipos(df, datas=["data", "mes_referencia"], nums=["pld"])
+    if not df.empty:
+        df["datahora"] = df["data"] + pd.to_timedelta(df["hora"], unit="h")
+    return df.sort_values(["submercado", "data", "hora"]).reset_index(drop=True)
+
+
+def pld_mensal(submercado=None) -> pd.DataFrame:
+    where = "submercado = :sub" if submercado else ""
+    df = db.ler_tabela("pld_mensal", where=where, params={"sub": submercado} if submercado else None)
+    df = _tipos(df, datas=["mes_referencia"], nums=["pld_medio"])
+    return df.sort_values(["submercado", "mes_referencia"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- preços
+def precos(fornecedor=None, submercado=None, tipo_energia=None) -> pd.DataFrame:
+    df = db.ler_tabela("precos_fornecedores")
+    df = _tipos(df, datas=["data_cotacao", "periodo_inicio", "periodo_fim"], nums=["preco"])
+    for col, val in [("fornecedor", fornecedor), ("submercado", submercado),
+                     ("tipo_energia", tipo_energia)]:
+        if val:
+            df = df[df[col].isin(val if isinstance(val, (list, tuple)) else [val])]
+    return df.sort_values("data_cotacao").reset_index(drop=True)
+
+
+def ultimas_cotacoes(**filtros) -> pd.DataFrame:
+    """Cotação mais recente de cada fornecedor × submercado × tipo × período."""
+    df = precos(**filtros)
+    chave = ["fornecedor", "submercado", "tipo_energia", "periodo_inicio", "periodo_fim"]
+    return df.sort_values("data_cotacao").groupby(chave, as_index=False).last()

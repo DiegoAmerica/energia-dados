@@ -1,0 +1,71 @@
+padrao;uf;nome
+# Regras para descobrir a UF a partir da sigla da ANEEL (SigAgente).
+# padrao = expressão regular aplicada na sigla NORMALIZADA (maiúsculas, sem acento,
+# pontuação vira espaço). A primeira regra que casar vence: deixe as mais
+# específicas em cima. Distribuidoras que atendem mais de um estado ficam na UF
+# da maior parte do mercado. Para corrigir um caso pontual use
+# data/distribuidoras_uf_manual.csv (sigla exata -> UF), que tem prioridade.
+# --- Grupo Energisa
+\bENERGISA (MT|MATO GROSSO$)|^EMT\b;MT;Energisa Mato Grosso
+\bENERGISA (MS|MATO GROSSO DO SUL)|^EMS\b;MS;Energisa Mato Grosso do Sul
+\bENERGISA TO|^ETO\b;TO;Energisa Tocantins
+\bENERGISA PB|^EPB\b|^EBO\b|BORBOREMA;PB;Energisa Paraíba
+\bENERGISA SE\b|^ESE\b;SE;Energisa Sergipe
+\bENERGISA MR|^EMR\b|MINAS RIO|CATAGUAZES|^CFLCL\b|^EMG\b|ENERGISA MG;MG;Energisa Minas Rio
+\bENERGISA NF|NOVA FRIBURGO|^ENF\b;RJ;Energisa Nova Friburgo
+\bENERGISA RO|^ERO\b|CERON;RO;Energisa Rondônia
+\bENERGISA AC|^EAC\b|ELETROACRE;AC;Energisa Acre
+\bENERGISA SS|SUL SUDESTE|^ESS\b|^CNEE\b|^EDEVP\b|^EEB\b|BRAGANTINA|CAIUA|VALE PARANAPANEMA;SP;Energisa Sul-Sudeste
+# --- Grupo Equatorial
+EQUATORIAL (MA|MARANHAO)|^CEMAR\b;MA;Equatorial Maranhão
+EQUATORIAL (PA|PARA)\b|^CELPA\b;PA;Equatorial Pará
+EQUATORIAL (PI|PIAUI)|^CEPISA\b;PI;Equatorial Piauí
+EQUATORIAL (AL|ALAGOAS)|^CEAL\b;AL;Equatorial Alagoas
+EQUATORIAL (GO|GOIAS)|^CELG|ENEL GO;GO;Equatorial Goiás
+CEEE|EQUATORIAL (RS|CEEE);RS;CEEE Equatorial
+^CEA\b|EQUATORIAL (AP|AMAPA)|CEA EQUATORIAL;AP;CEA Equatorial (Amapá)
+# --- Grupo Neoenergia
+COELBA;BA;Neoenergia Coelba
+CELPE|NEOENERGIA PE;PE;Neoenergia Pernambuco
+COSERN;RN;Neoenergia Cosern
+ELEKTRO;SP;Neoenergia Elektro
+^CEB\b|NEOENERGIA (DF|BRASILIA)|^CEB DIS;DF;Neoenergia Brasília
+# --- Grupo Enel
+ENEL SP|ELETROPAULO|^ELETROPAULO;SP;Enel São Paulo
+ENEL RJ|AMPLA;RJ;Enel Rio
+ENEL CE|COELCE;CE;Enel Ceará
+# --- Grupo CPFL
+CPFL PAULISTA|^CPFL P\b|^PAULISTA$;SP;CPFL Paulista
+PIRATININGA;SP;CPFL Piratininga
+CPFL (SANTA CRUZ|JAGUARI|MOCOCA|LESTE PAULISTA|SUL PAULISTA)|^CPFL SC|^CSPE\b|^CJE\b|^CLFM\b|^CLFSC\b|^CPEE\b;SP;CPFL Santa Cruz
+^RGE\b|RGE SUL|AES SUL;RS;RGE Sul
+# --- Grupo EDP
+EDP (ES|ESPIRITO)|ESCELSA;ES;EDP Espírito Santo
+EDP SP|BANDEIRANTE;SP;EDP São Paulo
+# --- Demais concessionárias
+CEMIG;MG;Cemig Distribuição
+COPEL;PR;Copel Distribuição
+CELESC;SC;Celesc Distribuição
+LIGHT;RJ;Light
+AMAZONAS|^AME\b;AM;Amazonas Energia
+RORAIMA|BOA VISTA|^CERR\b;RR;Roraima Energia
+SULGIPE;SE;Sulgipe
+^CHESP\b;GO;Chesp
+\bDME\b|POCOS DE CALDAS|^DMED\b;MG;DME Poços de Caldas
+^ELFSM\b|SANTA MARIA;ES;ELFSM
+^CFLO\b|FORCA E LUZ OESTE;PR;CFLO
+^COCEL\b;PR;Cocel
+^FORCEL\b;PR;Forcel
+^HIDROPAN\b;RS;Hidropan
+IENERGIA|IGUACU ENERGIA;SC;Iguaçu Energia
+MUX;RS;Muxfeldt
+NOVA PALMA|^UHENPAL\b;RS;Nova Palma
+^EFLJC\b|JOAO CESA;SC;EFLJC
+^EFLUL\b|URUSSANGA;SC;EFLUL
+ELETROCAR;RS;Eletrocar
+DEMEI;RS;Demei Ijuí
+COOPERALIANCA|COOPERALIANÇA;SC;Cooperaliança
+# --- Cooperativas permissionárias (só as de UF conhecida; o resto aparece no relatório)
+^(CERTEL|CERTAJA|CERILUZ|COPREL|CRELUZ|COORSEL|CERFOX|CERMISSOES|CRERAL)\b;RS;Cooperativa (RS)
+^(CERGRAL|CERSUL|CERMOFUL|CERGAPA|CERACA|CERBRANORTE|CEREJ|CERTREL|COOPERCOCAL|COOPERMILA|CEJAMA|COOPERA|CODESAM|CERGAL|CEPRAG|COOPERZEM|CERSAD)\b;SC;Cooperativa (SC)
+^(CERIPA|CEDRAP|CEDRI|CERIM|CERMC|CERPRO|CERRP|CETRIL|CERNHE)\b;SP;Cooperativa (SP)

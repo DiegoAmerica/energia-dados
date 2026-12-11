@@ -1,0 +1,44 @@
+name: Importar preços de fornecedores
+
+on:
+  push:
+    branches: [main]
+    paths: ["data/precos/**.csv", "data/precos/**.xlsx"]
+  workflow_dispatch:
+    inputs:
+      arquivos:
+        description: "Arquivos a importar (vazio = todos em data/precos)"
+        required: false
+        default: ""
+
+jobs:
+  precos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DB_SCHEMA: ${{ vars.DB_SCHEMA || 'energia' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Selecionar arquivos
+        id: arq
+        run: |
+          if [ -n "${{ inputs.arquivos }}" ]; then
+            LISTA="${{ inputs.arquivos }}"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            # só os arquivos alterados neste push
+            LISTA=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'data/precos/*.csv' 'data/precos/*.xlsx' | tr '\n' ' ')
+          else
+            LISTA=$(ls data/precos/*.csv data/precos/*.xlsx 2>/dev/null | tr '\n' ' ')
+          fi
+          echo "lista=$LISTA" >> "$GITHUB_OUTPUT"
+      - name: Upsert das cotações
+        if: steps.arq.outputs.lista != ''
+        run: PYTHONPATH=src python -m energia precos ${{ steps.arq.outputs.lista }}

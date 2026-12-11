@@ -1,0 +1,4 @@
+sigla;uf;nome
+# Correções pontuais: sigla EXATAMENTE como vem da ANEEL -> UF.
+# Têm prioridade sobre as regras de data/distribuidoras_uf.csv.
+# A ETL de tarifas lista no final as siglas que ficaram sem UF: copie-as para cá.

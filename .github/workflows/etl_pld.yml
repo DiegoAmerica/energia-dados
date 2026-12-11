@@ -1,0 +1,35 @@
+name: ETL PLD CCEE (diário)
+
+on:
+  schedule:
+    - cron: "41 10 * * *"       # todo dia 07:41 (Brasília)
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Ano inicial para carga histórica (vazio = só o ano corrente)"
+        required: false
+        default: ""
+
+concurrency:
+  group: etl-pld
+  cancel-in-progress: false
+
+jobs:
+  pld:
+    runs-on: ${{ fromJSON(vars.ETL_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DB_SCHEMA: ${{ vars.DB_SCHEMA || 'energia' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Baixar PLD horário + mensal e fazer upsert
+        run: |
+          ARGS=""
+          if [ -n "${{ inputs.desde }}" ]; then ARGS="--desde ${{ inputs.desde }}"; fi
+          PYTHONPATH=src python -m energia pld $ARGS

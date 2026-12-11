@@ -1,0 +1,46 @@
+name: ETL Tarifas ANEEL (semanal)
+
+on:
+  schedule:
+    - cron: "23 9 * * 1"        # segunda-feira 06:23 (Brasília)
+  workflow_dispatch:
+    inputs:
+      limpar_orfaos:
+        description: "Remover linhas que a ANEEL deixou de publicar"
+        type: boolean
+        default: false
+
+concurrency:
+  group: etl-tarifas
+  cancel-in-progress: false
+
+jobs:
+  tarifas:
+    # Runner do GitHub por padrão. Se a ANEEL bloquear IP estrangeiro, aponte
+    # para um runner self-hosted sem editar o arquivo:
+    #   gh variable set ETL_RUNS_ON --body '["self-hosted"]'
+    runs-on: ${{ fromJSON(vars.ETL_RUNS_ON || '"ubuntu-24.04"') }}
+    timeout-minutes: 60
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DB_SCHEMA: ${{ vars.DB_SCHEMA || 'energia' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Baixar, transformar e fazer upsert
+        run: |
+          ARGS="--excel previa_tarifas.xlsx"
+          if [ "${{ inputs.limpar_orfaos }}" = "true" ]; then ARGS="$ARGS --limpar-orfaos"; fi
+          PYTHONPATH=src python -m energia tarifas $ARGS
+      - name: Guardar prévia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: previa-tarifas
+          path: previa_tarifas.xlsx
+          retention-days: 14
+          if-no-files-found: ignore
