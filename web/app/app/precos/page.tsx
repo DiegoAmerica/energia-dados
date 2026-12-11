@@ -4,6 +4,8 @@ import { Vazio } from "@/components/ui";
 import { NOME_SUB, dataBR, num } from "@/lib/format";
 import { cotacoes, opcoesPrecos, pldMensal, type Cotacao } from "@/lib/queries";
 
+import { exigirUsuario } from "@/lib/auth";
+
 export const dynamic = "force-dynamic";
 
 const TIPOS: Record<string, string> = {
@@ -12,6 +14,7 @@ const TIPOS: Record<string, string> = {
 const JANELAS = ["30", "60", "90", "180", "365"];
 
 export default async function PaginaPrecos({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await exigirUsuario("/app/precos");
   const sp = await searchParams;
   const opcoes = await opcoesPrecos();
   if (!opcoes.length) {
@@ -49,7 +52,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Preços de fornecedores</h1>
-        <p className="text-sm text-gray-500">{NOME_SUB[sub] ?? sub} · {TIPOS[tipo] ?? tipo} · R$/MWh</p>
+        <p className="text-sm text-muted">{NOME_SUB[sub] ?? sub} · {TIPOS[tipo] ?? tipo} · R$/MWh</p>
       </div>
 
       <section className="cartao p-4">
@@ -75,12 +78,12 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
                 const top = ord[0];
                 return (
                   <a key={p} href={`?${new URLSearchParams({ sub, tipo, dias: janela, produto: p })}#evolucao`}
-                     className={`cartao min-w-[44%] snap-start p-3 md:min-w-0 ${p === produto ? "ring-2 ring-marca" : ""}`}>
+                     className={`cartao min-w-[44%] snap-start p-3 md:min-w-0 ${p === produto ? "ring-2 ring-ciano" : ""}`}>
                     <p className="rotulo">{p}</p>
                     <p className="text-2xl font-semibold num">{num(top.preco)}</p>
-                    <p className="truncate text-xs text-gray-500">{top.fornecedor} · {dataBR(top.data_cotacao).slice(0, 5)}</p>
+                    <p className="truncate text-xs text-muted">{top.fornecedor} · {dataBR(top.data_cotacao).slice(0, 5)}</p>
                     {ord.length > 1 && (
-                      <p className="text-xs text-gray-400">spread {num(ord.at(-1)!.preco - top.preco)} · {ord.length} forn.</p>
+                      <p className="text-xs text-muted">spread {num(ord.at(-1)!.preco - top.preco)} · {ord.length} forn.</p>
                     )}
                   </a>
                 );
@@ -93,20 +96,20 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
             <div className="-mx-4 overflow-x-auto px-4">
               <table className="w-full min-w-max text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-gray-500">
-                    <th className="sticky left-0 bg-white py-1.5 pr-3 font-medium">Fornecedor</th>
+                  <tr className="text-left text-xs text-muted">
+                    <th className="sticky left-0 bg-[#0b111c] py-1.5 pr-3 font-medium">Fornecedor</th>
                     {produtos.map((p) => <th key={p} className="px-2 py-1.5 text-right font-medium">{p}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-white/5">
                   {fornecedores.map((f) => (
                     <tr key={f}>
-                      <td className="sticky left-0 bg-white py-2 pr-3 font-medium">{f}</td>
+                      <td className="sticky left-0 bg-[#0b111c] py-2 pr-3 font-medium">{f}</td>
                       {produtos.map((p) => {
                         const c = ultimas.get(`${f}|${p}`);
                         const min = melhor(p)[0]?.preco;
                         return (
-                          <td key={p} className={`px-2 py-2 text-right num ${c && c.preco === min ? "font-semibold text-emerald-700" : ""}`}>
+                          <td key={p} className={`px-2 py-2 text-right num ${c && c.preco === min ? "font-semibold text-pos" : ""}`}>
                             {c ? num(c.preco) : "—"}
                           </td>
                         );
@@ -116,7 +119,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-gray-400">Em verde, o menor preço do produto.</p>
+            <p className="mt-2 text-xs text-muted">Em verde, o menor preço do produto.</p>
           </section>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -127,12 +130,12 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
 
           <section className="cartao p-4 lg:flex lg:max-h-[420px] lg:flex-col">
             <h2 className="mb-2 font-semibold">Cotações recentes</h2>
-            <ul className="divide-y divide-gray-100 text-sm lg:overflow-y-auto lg:pr-1">
+            <ul className="divide-y divide-white/5 text-sm lg:overflow-y-auto lg:pr-1">
               {[...lista].reverse().slice(0, 30).map((c, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate"><span className="font-medium">{c.fornecedor}</span> · {c.produto}</p>
-                    <p className="truncate text-xs text-gray-400">
+                    <p className="truncate text-xs text-muted">
                       {dataBR(c.data_cotacao)}{c.flexibilidade ? ` · flex ${c.flexibilidade}` : ""}
                       {c.modulacao ? ` · ${c.modulacao}` : ""}{c.origem ? ` · ${c.origem}` : ""}
                     </p>

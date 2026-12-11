@@ -4,9 +4,12 @@ import { Kpi, Vazio } from "@/components/ui";
 import { COR_SUB, NOME_SUB, SUBMERCADOS, dataBR, hojeBR, mesBR, num } from "@/lib/format";
 import { pldHorarioMes, pldMensal, pldUltimoDia } from "@/lib/queries";
 
+import { exigirUsuario } from "@/lib/auth";
+
 export const dynamic = "force-dynamic";
 
 export default async function PaginaPld({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await exigirUsuario("/app/pld");
   const sp = await searchParams;
   const [mensal, ultimoDia] = await Promise.all([pldMensal(), pldUltimoDia()]);
   if (!mensal.length) {
@@ -29,7 +32,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">PLD</h1>
-        <p className="text-sm text-gray-500">Preço de Liquidação das Diferenças · R$/MWh · fonte CCEE</p>
+        <p className="text-sm text-muted">Preço de Liquidação das Diferenças · R$/MWh · fonte CCEE</p>
       </div>
 
       <section>
@@ -46,7 +49,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
           })}
         </div>
         {diaRef && (
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-xs text-muted">
             Último dia publicado: {dataBR(diaRef)} ·{" "}
             {ultimoDia.map((d) => `${d.submercado} ${num(d.media, 0)}`).join(" · ")}
           </p>
@@ -57,7 +60,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
       <section className="cartao p-3 lg:sticky lg:top-20">
         <h2 className="px-1 font-semibold">Média mensal</h2>
         <PldMensal dados={mensal} subs={[...SUBMERCADOS]} />
-        <p className="px-1 text-xs text-gray-400">Arraste a barra para ver outros períodos.</p>
+        <p className="px-1 text-xs text-muted">Arraste a barra para ver outros períodos.</p>
       </section>
 
       <section className="cartao space-y-3 p-4">
@@ -85,7 +88,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
             </div>
           </>
         ) : (
-          <p className="text-sm text-gray-500">Sem dados horários para esse mês.</p>
+          <p className="text-sm text-muted">Sem dados horários para esse mês.</p>
         )}
       </section>
       </div>

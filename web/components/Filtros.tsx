@@ -22,7 +22,7 @@ export default function Filtros({ campos }: { campos: CampoFiltro[] }) {
     iniciar(() => router.replace(`${rota}?${p.toString()}`, { scroll: false }));
   }
 
-  const base = "w-full rounded-xl border-0 bg-gray-100 px-3 py-2.5 text-[15px] text-gray-900 outline-none focus:ring-2 focus:ring-marca";
+  const base = "entrada";
 
   return (
     <div className={`grid grid-cols-2 gap-3 transition-opacity md:grid-cols-4 ${carregando ? "opacity-60" : ""}`}>
@@ -41,8 +41,7 @@ export default function Filtros({ campos }: { campos: CampoFiltro[] }) {
             <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
               {c.opcoes.map((o) => (
                 <button key={o.valor} type="button" onClick={() => mudar(c, o.valor)}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${c.valor === o.valor
-                    ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"}`}>
+                  className={`chip ${c.valor === o.valor ? "chip-ativo" : ""}`}>
                   {o.rotulo}
                 </button>
               ))}

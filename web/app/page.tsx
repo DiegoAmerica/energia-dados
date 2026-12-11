@@ -1,222 +1,188 @@
-import Filtros, { type CampoFiltro } from "@/components/Filtros";
-import MapaTarifas from "@/components/MapaTarifas";
-import { Kpi, Vazio } from "@/components/ui";
-import {
-  COMPONENTES, ESTATISTICAS, dataBR, hojeBR, num, type Componente, type Estatistica,
-} from "@/lib/format";
-import { combosVigentes, distribuidorasVigentes, tarifaPorUF } from "@/lib/queries";
+import { unstable_cache } from "next/cache";
+import Link from "next/link";
+import { Logo, LogoMarca } from "@/components/Logo";
+import MapaMini from "@/components/MapaMini";
+import { BRAND } from "@/lib/brand";
+import { NOME_SUB, SUBMERCADOS, dataBR, dataHora, hojeBR, num } from "@/lib/format";
+import { resumoPublico } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
-type SP = Promise<Record<string, string | undefined>>;
+// números públicos da home: cache de 30 min (não refaz as consultas a cada visita)
+// (falha no banco não entra no cache: lança erro dentro e devolve null fora)
+const resumoCache = unstable_cache(async (hoje: string) => {
+  const r = await resumoPublico(hoje);
+  if (!r) throw new Error("sem resumo");
+  return r;
+}, ["resumo-publico"], { revalidate: 1800 });
+const resumo = (hoje: string) => resumoCache(hoje).catch(() => null);
 
-const escolher = (lista: string[], pedido?: string, preferido?: string) =>
-  pedido && lista.includes(pedido) ? pedido
-    : preferido && lista.includes(preferido) ? preferido : lista[0];
+const RECURSOS = [
+  {
+    titulo: "Mapa de tarifas",
+    texto: "TUSD, TE e demanda de todas as distribuidoras, por classe de tensão e modalidade. Compare estados num toque.",
+    icone: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zm6-3v15m6-12v15",
+  },
+  {
+    titulo: "PLD hora a hora",
+    texto: "Preço de liquidação por submercado, com médias mensais, perfil horário e mapa de calor do mês.",
+    icone: "M3 17l5-6 4 3 6-8 3 3M3 21h18",
+  },
+  {
+    titulo: "Monitor de preços",
+    texto: "Cotações dos fornecedores organizadas por produto, com o melhor preço em destaque e a evolução no tempo.",
+    icone: "M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.6 5 3.5 5 1.6 5 3.5-2.2 3-5 3-5-1.1-5-3",
+  },
+  {
+    titulo: "Base pronta para análise",
+    texto: "Histórico consolidado em banco de dados, pronto para estudos de viabilidade, custo de fio e mercado livre.",
+    icone: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6m-16 6c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  },
+];
 
-export default async function PaginaTarifas({ searchParams }: { searchParams: SP }) {
-  const sp = await searchParams;
-  const dia = sp.dia && /^\d{4}-\d{2}-\d{2}$/.test(sp.dia) ? sp.dia : hojeBR();
+const PASSOS = [
+  { n: "01", titulo: "Coleta automática", texto: "Robôs buscam tarifas na ANEEL toda semana e o PLD na CCEE todo dia." },
+  { n: "02", titulo: "Dados consolidados", texto: "Tudo padronizado, sem duplicidade e com histórico completo de reajustes." },
+  { n: "03", titulo: "Decisão rápida", texto: "Painel no celular ou no computador, com filtros que você compartilha por link." },
+];
 
-  const combos = await combosVigentes(dia);
-  if (!combos.length) {
-    return <Vazio titulo="Sem tarifas vigentes nessa data"
-                  texto="Rode a ETL de tarifas (python -m energia tarifas) ou escolha outra data." />;
-  }
-
-  const uniq = (xs: string[]) => [...new Set(xs)];
-  const tipo = escolher(uniq(combos.map((c) => c.tipo_tarifa)), sp.tipo, "-");
-  const classes = uniq(combos.filter((c) => c.tipo_tarifa === tipo).map((c) => c.classe_tensao));
-  const classe = escolher(classes, sp.classe, "A4");
-  const mods = uniq(combos.filter((c) => c.tipo_tarifa === tipo && c.classe_tensao === classe)
-    .map((c) => c.mod_tarifaria));
-  const mod = escolher(mods, sp.mod, "Verde");
-  const comp = (sp.comp && sp.comp in COMPONENTES ? sp.comp : "tusd_encargos_fp") as Componente;
-  const est = (sp.est && sp.est in ESTATISTICAS ? sp.est : "avg") as Estatistica;
-  const uf = sp.uf && /^[A-Z]{2}$/.test(sp.uf) ? sp.uf : undefined;
-  const { rotulo, unidade } = COMPONENTES[comp];
-
-  const filtro = { dia, tipo, classe, mod, comp };
-  const [porUf, lista] = await Promise.all([
-    tarifaPorUF(filtro, est),
-    distribuidorasVigentes(filtro, uf),
-  ]);
-
-  const campos: CampoFiltro[] = [
-    { tipo: "data", nome: "dia", rotulo: "Vigente em", valor: dia },
-    { tipo: "select", nome: "tipo", rotulo: "Tipo de tarifa", valor: tipo, limpa: ["classe", "mod"],
-      opcoes: uniq(combos.map((c) => c.tipo_tarifa)).map((t) => ({ valor: t, rotulo: t === "-" ? "Convencional" : t })) },
-    { tipo: "select", nome: "classe", rotulo: "Classe de tensão", valor: classe, limpa: ["mod"],
-      opcoes: classes.map((c) => ({ valor: c, rotulo: c })) },
-    { tipo: "select", nome: "mod", rotulo: "Modalidade", valor: mod,
-      opcoes: mods.map((m) => ({ valor: m, rotulo: m })) },
-    { tipo: "chips", nome: "comp", rotulo: "Componente", valor: comp,
-      opcoes: Object.entries(COMPONENTES).map(([k, v]) => ({ valor: k, rotulo: v.rotulo })) },
-    { tipo: "chips", nome: "est", rotulo: "Valor do estado", valor: est,
-      opcoes: Object.entries(ESTATISTICAS).map(([k, v]) => ({ valor: k, rotulo: v })) },
-  ];
-
-  const media = porUf.length ? porUf.reduce((s, d) => s + d.valor, 0) / porUf.length : null;
-  const semUf = lista.filter((l) => !l.uf).length;
-  const maxValor = Math.max(...porUf.map((d) => d.valor), 1);
-
-  const linkUf = (u?: string) =>
-    `?${new URLSearchParams(u ? { ...cleanSp(sp), uf: u } : cleanSp(sp, ["uf"]))}#distribuidoras`;
-  const linkComp = (c: string) => `?${new URLSearchParams({ ...cleanSp(sp), comp: c })}#distribuidoras`;
-
+function Icone({ d }: { d: string }) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Tarifas por estado</h1>
-        <p className="text-sm text-gray-500">
-          {rotulo} · {classe} {mod} · {tipo === "-" ? "convencional" : tipo} · {dataBR(dia)}
-        </p>
-      </div>
-
-      {/* celular: filtros recolhidos */}
-      <details className="cartao group p-4 md:hidden [&_summary::-webkit-details-marker]:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between">
-          <span className="font-semibold">Filtros</span>
-          <span className="truncate pl-3 text-sm text-gray-500">
-            {classe} · {mod} · {rotulo} <span className="inline-block transition group-open:rotate-180">▾</span>
-          </span>
-        </summary>
-        <div className="mt-4"><Filtros campos={campos} /></div>
-      </details>
-      {/* desktop: filtros sempre abertos */}
-      <section className="cartao hidden p-4 md:block"><Filtros campos={campos} /></section>
-
-      {!porUf.length ? (
-        <Vazio titulo={`${rotulo} não se aplica a ${classe} ${mod}`}
-               texto="Escolha outro componente (ex.: a Verde não tem demanda de ponta)." />
-      ) : (
-        <>
-          <div className="grid grid-cols-3 gap-3">
-            <Kpi rotulo={`${ESTATISTICAS[est]} Brasil`} valor={num(media)} sub={unidade} />
-            <Kpi rotulo="Maior" valor={num(porUf[0].valor)} sub={porUf[0].uf} />
-            <Kpi rotulo="Menor" valor={num(porUf.at(-1)!.valor)} sub={porUf.at(-1)!.uf} />
-          </div>
-
-          {/* mapa + ranking: empilhados no celular, lado a lado no desktop */}
-          <div className="grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <section className="cartao p-2">
-              <MapaTarifas dados={porUf} unidade={unidade} ufSelecionada={uf} />
-              <p className="px-2 pb-2 text-center text-xs text-gray-400">
-                <span className="md:hidden">Toque</span><span className="hidden md:inline">Clique</span> num estado
-                para ver as distribuidoras · {unidade} · fonte ANEEL
-              </p>
-            </section>
-
-            <section className="cartao flex flex-col p-4 md:max-h-[680px]">
-              <h2 className="mb-3 font-semibold">Ranking dos estados</h2>
-              <ol className="space-y-1.5 md:overflow-y-auto md:pr-1">
-                {porUf.map((d, i) => (
-                  <li key={d.uf}>
-                    <a href={linkUf(d.uf)}
-                       className={`flex items-center gap-3 rounded-lg px-1 py-0.5 hover:bg-gray-50 ${d.uf === uf ? "bg-amber-50" : ""}`}>
-                      <span className="w-5 text-right text-xs text-gray-400 num">{i + 1}</span>
-                      <span className="w-7 text-sm font-semibold">{d.uf}</span>
-                      <span className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100">
-                        <span className="block h-full rounded-full bg-marca" style={{ width: `${(d.valor / maxValor) * 100}%` }} />
-                      </span>
-                      <span className="w-20 text-right text-sm num">{num(d.valor)}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </div>
-
-          <section id="distribuidoras" className="cartao scroll-mt-20 p-4">
-            <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="font-semibold">
-                Distribuidoras{uf ? ` · ${uf}` : ""} <span className="text-sm font-normal text-gray-400">({lista.length})</span>
-              </h2>
-              {uf && <a href={linkUf()} className="text-sm text-marca-escura">ver todas</a>}
-            </div>
-
-            {/* celular: cartões */}
-            <ul className="divide-y divide-gray-100 md:hidden">
-              {lista.map((l) => (
-                <li key={l.distribuidora} className="py-2.5">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{l.nome ?? l.distribuidora}</p>
-                      <p className="text-xs text-gray-400">
-                        {l.distribuidora} · {l.uf ?? "sem UF"} · {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
-                      </p>
-                    </div>
-                    <p className="shrink-0 text-lg font-semibold num">{num(l[comp])}</p>
-                  </div>
-                  <details className="mt-1 text-xs text-gray-500">
-                    <summary className="cursor-pointer select-none">todos os componentes</summary>
-                    <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5">
-                      {Object.entries(COMPONENTES).map(([k, v]) => (
-                        <div key={k} className="flex justify-between">
-                          <dt>{v.rotulo}</dt><dd className="num">{num(l[k as Componente])}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </details>
-                </li>
-              ))}
-            </ul>
-
-            {/* desktop: tabela com todos os componentes; clicar no cabeçalho ordena e troca o mapa */}
-            <div className="hidden max-h-[560px] overflow-auto md:block">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10 bg-white text-xs text-gray-500">
-                  <tr className="border-b border-gray-100">
-                    <th className="py-2 pr-3 text-left font-medium">Distribuidora</th>
-                    <th className="px-2 py-2 text-left font-medium">UF</th>
-                    <th className="px-2 py-2 text-left font-medium">Vigência</th>
-                    {Object.entries(COMPONENTES).map(([k, v]) => (
-                      <th key={k} className="px-2 py-2 text-right font-medium">
-                        <a href={linkComp(k)} title={`Ordenar e colorir o mapa por ${v.rotulo}`}
-                           className={`whitespace-nowrap hover:text-gray-900 ${k === comp ? "text-gray-900 underline decoration-marca decoration-2 underline-offset-4" : ""}`}>
-                          {v.rotulo}{k === comp ? " ↓" : ""}
-                        </a>
-                        <span className="block text-[10px] font-normal text-gray-400">{v.unidade}</span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {lista.map((l) => (
-                    <tr key={l.distribuidora} className="hover:bg-gray-50">
-                      <td className="py-2 pr-3">
-                        <p className="font-medium">{l.nome ?? l.distribuidora}</p>
-                        <p className="text-xs text-gray-400">{l.distribuidora}</p>
-                      </td>
-                      <td className="px-2 py-2">{l.uf ?? <span className="text-amber-700">—</span>}</td>
-                      <td className="whitespace-nowrap px-2 py-2 text-xs text-gray-500">
-                        {dataBR(l.data_inicio)} a {dataBR(l.data_fim)}
-                      </td>
-                      {Object.keys(COMPONENTES).map((k) => (
-                        <td key={k} className={`px-2 py-2 text-right num ${k === comp ? "font-semibold" : "text-gray-600"}`}>
-                          {num(l[k as Componente])}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {semUf > 0 && (
-              <p className="mt-2 text-xs text-amber-700">
-                {semUf} distribuidora(s) sem UF ficam fora do mapa — preencha data/distribuidoras_uf_manual.csv.
-              </p>
-            )}
-          </section>
-        </>
-      )}
-    </div>
+    <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-gradient-to-br from-azul/25 to-ciano/10 text-azul-claro">
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.7}
+           strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+    </span>
   );
 }
 
-function cleanSp(sp: Record<string, string | undefined>, tirar: string[] = []) {
-  return Object.fromEntries(
-    Object.entries(sp).filter(([k, v]) => v != null && !tirar.includes(k)),
-  ) as Record<string, string>;
+export default async function Home() {
+  const r = await resumo(hojeBR());
+  const temMapa = r && Object.keys(r.tusdPorUf).length > 0;
+
+  return (
+    <div className="lp-brilho relative overflow-x-clip">
+      <div className="lp-grade" />
+
+      {/* ------------------------------------------------ topo */}
+      <header className="relative z-20 mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+        <Logo tamanho={32} />
+        <nav className="flex items-center gap-2 text-sm">
+          <a href="#recursos" className="hidden rounded-lg px-3 py-2 text-ink-2 hover:text-ink sm:block">Recursos</a>
+          <a href="#como-funciona" className="hidden rounded-lg px-3 py-2 text-ink-2 hover:text-ink sm:block">Como funciona</a>
+          <Link href="/login" className="btn-ghost !rounded-full !py-2">Entrar</Link>
+        </nav>
+      </header>
+
+      {/* ------------------------------------------------ hero */}
+      <section className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-16">
+        <div>
+          <span className="tag !px-3 !py-1 !text-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-pos shadow-[0_0_8px] shadow-pos" />
+            Dados oficiais ANEEL e CCEE · atualização automática
+          </span>
+          <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
+            <span className="texto-gradiente">Tarifas, PLD e preços de energia</span> em um só painel.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-ink-2">{BRAND.descricao}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/solicitar-acesso" className="btn !rounded-full !px-6 !py-3 !text-base">Solicitar acesso</Link>
+            <Link href="/login" className="btn-ghost !rounded-full !px-6 !py-3 !text-base">Já tenho conta</Link>
+          </div>
+          {r && (
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
+              <div><dt className="rotulo">Distribuidoras</dt><dd className="text-2xl font-semibold num">{r.distribuidoras}</dd></div>
+              <div><dt className="rotulo">Estados</dt><dd className="text-2xl font-semibold num">{r.estados}</dd></div>
+              <div><dt className="rotulo">Horas de PLD</dt><dd className="text-2xl font-semibold num">{num(r.horasPld, 0)}</dd></div>
+            </dl>
+          )}
+        </div>
+
+        {/* vitrine: cartões de vidro com dados reais */}
+        <div className="relative mx-auto aspect-square w-full max-w-[460px]">
+          <div className="cartao absolute inset-[6%] p-4">
+            {temMapa ? <MapaMini valores={r!.tusdPorUf} /> : (
+              <div className="grid h-full place-items-center"><LogoMarca tamanho={96} /></div>
+            )}
+          </div>
+          {r && r.pld.length > 0 && (
+            <div className="cartao flutua absolute -left-2 top-4 w-48 p-3.5 sm:-left-8">
+              <p className="rotulo">PLD médio · {dataBR(r.diaPld).slice(0, 5)}</p>
+              <ul className="mt-2 space-y-1 text-sm">
+                {SUBMERCADOS.map((s) => {
+                  const p = r.pld.find((x) => x.submercado === s);
+                  return p ? (
+                    <li key={s} className="flex justify-between gap-2">
+                      <span className="text-ink-2">{NOME_SUB[s]}</span>
+                      <span className="font-semibold num">{num(p.media)}</span>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+            </div>
+          )}
+          {temMapa && (
+            <div className="cartao flutua-2 absolute -right-2 bottom-6 w-52 p-3.5 sm:-right-6">
+              <p className="rotulo">TUSD fora ponta · A4 Verde</p>
+              <p className="mt-1 text-sm text-ink-2">
+                de <b className="text-ink num">{num(Math.min(...Object.values(r!.tusdPorUf)), 0)}</b> a{" "}
+                <b className="text-ink num">{num(Math.max(...Object.values(r!.tusdPorUf)), 0)}</b> R$/MWh
+              </p>
+              <div className="mt-2 h-1.5 rounded-full bg-gradient-to-r from-[#174a8c] via-azul to-ciano" />
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ recursos */}
+      <section id="recursos" className="relative z-10 mx-auto max-w-6xl scroll-mt-8 px-5 py-16">
+        <p className="rotulo text-center !text-azul-claro">Recursos</p>
+        <h2 className="mt-2 text-center text-3xl font-bold tracking-tight sm:text-4xl">Tudo o que pesa na conta de energia</h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {RECURSOS.map((x) => (
+            <article key={x.titulo} className="cartao vidro-hover p-5">
+              <Icone d={x.icone} />
+              <h3 className="mt-4 font-semibold">{x.titulo}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-2">{x.texto}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ como funciona */}
+      <section id="como-funciona" className="relative z-10 mx-auto max-w-6xl scroll-mt-8 px-5 py-16">
+        <p className="rotulo text-center !text-azul-claro">Como funciona</p>
+        <h2 className="mt-2 text-center text-3xl font-bold tracking-tight sm:text-4xl">Do dado oficial à decisão</h2>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {PASSOS.map((p) => (
+            <div key={p.n} className="cartao p-6">
+              <span className="texto-gradiente text-3xl font-bold num">{p.n}</span>
+              <h3 className="mt-3 font-semibold">{p.titulo}</h3>
+              <p className="mt-1.5 text-sm text-ink-2">{p.texto}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ------------------------------------------------ chamada final */}
+      <section className="relative z-10 mx-auto max-w-4xl px-5 pb-20 pt-8">
+        <div className="cartao borda-viva rounded-3xl p-8 text-center sm:p-12">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Pronto para decidir com dados?</h2>
+          <p className="mx-auto mt-3 max-w-xl text-ink-2">
+            Solicite seu acesso. Depois da aprovação, o painel funciona no navegador e pode ser instalado no celular como app.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link href="/solicitar-acesso" className="btn !rounded-full !px-6 !py-3 !text-base">Solicitar acesso</Link>
+            <Link href="/login" className="btn-ghost !rounded-full !px-6 !py-3 !text-base">Entrar</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="relative z-10 border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted">
+          <Logo tamanho={22} />
+          <p>Fontes: ANEEL (Dados Abertos) e CCEE (Dados Abertos).{r?.atualizado ? ` Atualizado em ${dataHora(r.atualizado, true)}.` : ""}</p>
+        </div>
+      </footer>
+    </div>
+  );
 }

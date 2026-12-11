@@ -1,26 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import Nav from "@/components/Nav";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Energia · Dados",
-  description: "Tarifas ANEEL, PLD CCEE e preços de fornecedores",
-  appleWebApp: { capable: true, title: "Energia", statusBarStyle: "default" },
+  title: { default: `${BRAND.nome} · ${BRAND.slogan}`, template: `%s · ${BRAND.nome}` },
+  description: BRAND.descricao,
+  appleWebApp: { capable: true, title: BRAND.curto, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f7f9",
+  themeColor: "#05070d",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-dvh antialiased">
-        <Nav />
-        <main className="mx-auto max-w-7xl px-4 pb-28 pt-4 md:pb-10 md:pt-6">{children}</main>
-      </body>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }

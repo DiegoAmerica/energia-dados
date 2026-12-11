@@ -114,3 +114,42 @@ export async function cotacoes(sub: string, tipo: string, dias: number): Promise
                           - ${dias}::int
     ORDER BY data_cotacao`;
 }
+
+/* ------------------------------------------------------------------ home pública */
+
+export type ResumoPublico = {
+  distribuidoras: number; estados: number; horasPld: number; atualizado: Date | string | null;
+  pld: { submercado: string; media: number }[]; diaPld: string | null;
+  tusdPorUf: Record<string, number>;
+};
+
+/** Só dados públicos (ANEEL/CCEE). Nunca cotações de fornecedores. */
+export async function resumoPublico(hoje: string): Promise<ResumoPublico | null> {
+  try {
+    const [[n], pld, porUf, [atual]] = await Promise.all([
+      sql<{ distribuidoras: number; estados: number; horas: number }[]>`
+        SELECT (SELECT count(*)::int FROM ${T("distribuidoras")}) AS distribuidoras,
+               (SELECT count(DISTINCT uf)::int FROM ${T("distribuidoras")} WHERE uf IS NOT NULL) AS estados,
+               (SELECT count(*)::int FROM ${T("pld_horario")}) AS horas`,
+      pldUltimoDia(),
+      sql<{ uf: string; v: number }[]>`
+        SELECT d.uf, avg(t.tusd_encargos_fp)::float AS v
+        FROM ${T("tarifas")} t JOIN ${T("distribuidoras")} d ON d.sigla = t.distribuidora
+        WHERE t.data_inicio <= ${hoje} AND t.data_fim >= ${hoje} AND t.tipo_tarifa = '-'
+          AND t.classe_tensao = 'A4' AND t.mod_tarifaria = 'Verde' AND d.uf IS NOT NULL
+        GROUP BY d.uf`,
+      sql<{ fim: Date | null }[]>`
+        SELECT max(fim) AS fim FROM ${T("etl_execucoes")} WHERE status = 'ok'`,
+    ]);
+    return {
+      distribuidoras: n.distribuidoras, estados: n.estados, horasPld: n.horas,
+      atualizado: atual?.fim ?? null,
+      pld: pld.map((p) => ({ submercado: p.submercado, media: p.media })),
+      diaPld: pld[0]?.data ?? null,
+      tusdPorUf: Object.fromEntries(porUf.map((r) => [r.uf, r.v])),
+    };
+  } catch (e) {
+    console.error("resumoPublico", e);
+    return null;
+  }
+}

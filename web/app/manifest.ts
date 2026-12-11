@@ -1,14 +1,15 @@
 import type { MetadataRoute } from "next";
+import { BRAND } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Energia · Dados",
-    short_name: "Energia",
-    description: "Tarifas, PLD e preços de energia",
-    start_url: "/",
+    name: BRAND.nome,
+    short_name: BRAND.curto,
+    description: BRAND.descricao,
+    start_url: "/app",
     display: "standalone",
-    background_color: "#f6f7f9",
-    theme_color: "#f6f7f9",
+    background_color: "#05070d",
+    theme_color: "#05070d",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

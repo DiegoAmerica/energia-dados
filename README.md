@@ -55,12 +55,12 @@ python -m pytest
 
 O banco de produção é o **schema `energia` dentro do projeto Supabase `forja-avalanche`**,
 isolado das tabelas do `public`. A estrutura está em `sql/001_schema_energia.sql` e já foi
-aplicada. São dois usuários dedicados:
+aplicada, junto com `sql/002_usuarios_acessos.sql` (login do site). São dois usuários dedicados:
 
 | Usuário | Usado por | Pode |
 |---|---|---|
 | `etl_energia` | ETLs em Python / GitHub Actions / suas análises | ler e escrever só no schema `energia` |
-| `leitura_web` | site na Vercel | só ler o schema `energia` |
+| `leitura_web` | site na Vercel | ler o schema `energia`; gravar só login e acessos (`usuarios`, `acessos`) |
 
 Os dois foram criados **sem senha**. Defina as senhas no SQL Editor do Supabase:
 

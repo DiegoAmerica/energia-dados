@@ -17,7 +17,7 @@ export const NOME_SUB: Record<string, string> = {
   "SE/CO": "Sudeste/CO", S: "Sul", NE: "Nordeste", N: "Norte",
 };
 export const COR_SUB: Record<string, string> = {
-  "SE/CO": "#2563eb", S: "#059669", NE: "#d97706", N: "#db2777",
+  "SE/CO": "#3987e5", S: "#22d3ee", NE: "#f5b544", N: "#9085e9",
 };
 
 const nf = (d: number) =>
@@ -46,3 +46,34 @@ export const hojeBR = () =>
 
 export const iso = (d: Date | string) =>
   typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10);
+
+/** Data e hora em Brasília: "11/12 09:32" (ou com ano quando não é o ano corrente). */
+export const dataHora = (d: Date | string | null | undefined, comAno = false) => {
+  if (!d) return "—";
+  const dt = typeof d === "string" ? new Date(d) : d;
+  return new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit",
+    ...(comAno ? { year: "numeric" } : {}), hour: "2-digit", minute: "2-digit",
+  }).format(dt).replace(",", "");
+};
+
+/** "há 5 min", "há 3 h", "há 2 dias". */
+export const haQuanto = (d: Date | string | null | undefined) => {
+  if (!d) return "nunca";
+  const s = (Date.now() - new Date(d).getTime()) / 1000;
+  if (s < 60) return "agora";
+  if (s < 3600) return `há ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
+  const dias = Math.floor(s / 86400);
+  return dias === 1 ? "ontem" : `há ${dias} dias`;
+};
+
+/** Resumo do navegador/dispositivo a partir do user-agent. */
+export const dispositivo = (ua: string | null) => {
+  if (!ua) return "—";
+  const so = /iPhone|iPad/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android"
+    : /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "Outro";
+  const nav = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome"
+    : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "";
+  return nav ? `${so} · ${nav}` : so;
+};

@@ -26,15 +26,17 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
   const option = useMemo<EChartsOption>(() => {
     const valores = dados.map((d) => d.valor);
     const porUf = Object.fromEntries(dados.map((d) => [d.uf, d]));
+    const min = Math.min(...valores), max = Math.max(...valores);
     return {
       tooltip: {
         trigger: "item",
         confine: true,
+        backgroundColor: "#0e1420", borderColor: "rgba(255,255,255,.1)", textStyle: { color: "#eef2f8" },
         formatter: (p) => {
           const d = porUf[(p as { name: string }).name];
           if (!d) return `${(p as { name: string }).name}: sem dado`;
           return `<b>${d.uf}</b> · ${num(d.valor)} ${unidade}<br/>` +
-            `<span style="color:#6b7280">mín ${num(d.minimo)} · máx ${num(d.maximo)} · ${d.n} distrib.</span>`;
+            `<span style="color:#8a93a6">mín ${num(d.minimo)} · máx ${num(d.maximo)} · ${d.n} distrib.</span>`;
         },
       },
       visualMap: {
@@ -47,8 +49,8 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
         itemWidth: 10,
         itemHeight: 160,
         text: [num(Math.max(...valores), 0), num(Math.min(...valores), 0)],
-        textStyle: { color: "#6b7280", fontSize: 11 },
-        inRange: { color: ["#fff7bc", "#fec44f", "#fe9929", "#ec7014", "#cc4c02", "#8c2d04"] },
+        textStyle: { color: "#8a93a6", fontSize: 11 },
+        inRange: { color: ["#0d2a52", "#174a8c", "#2a6fc9", "#3987e5", "#22d3ee", "#a5f3fc"] },
       },
       series: [{
         type: "map",
@@ -60,19 +62,22 @@ export default function MapaTarifas({ dados, unidade, ufSelecionada }: {
         label: {
           show: true,
           fontSize: 9,
-          color: "#1f2937",
+          color: "#eef2f8", textShadowColor: "rgba(0,0,0,.6)", textShadowBlur: 3,
           formatter: (p) => {
             const d = porUf[(p as { name: string }).name];
             if (!d) return "";
             return PEQUENOS.has(d.uf) ? "" : `${d.uf}\n${num(d.valor, 0)}`;
           },
         },
-        itemStyle: { borderColor: "#fff", borderWidth: 0.8, areaColor: "#e5e7eb" },
-        emphasis: { label: { show: true }, itemStyle: { areaColor: "#111827" } },
+        itemStyle: { borderColor: "#05070d", borderWidth: 0.8, areaColor: "#1a2232" },
+        emphasis: { label: { show: true, color: "#031220", textShadowBlur: 0 }, itemStyle: { areaColor: "#f5b544" } },
         data: dados.map((d) => ({
           name: d.uf,
           value: d.valor,
-          itemStyle: d.uf === ufSelecionada ? { borderColor: "#111827", borderWidth: 2.5 } : undefined,
+          // nas cores claras (topo da escala) o rótulo fica escuro para ter contraste
+          label: (d.valor - min) / (max - min || 1) > 0.62
+            ? { color: "#031220", textShadowBlur: 0 } : undefined,
+          itemStyle: d.uf === ufSelecionada ? { borderColor: "#f5b544", borderWidth: 2.5 } : undefined,
         })),
       }],
     };
