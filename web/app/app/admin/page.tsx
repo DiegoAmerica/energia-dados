@@ -4,6 +4,7 @@ import { BotaoRedefinirSenha, FormCriarUsuario, GraficoAcessos } from "@/compone
 import { Kpi } from "@/components/ui";
 import { alternarAdmin, alternarBloqueio, aprovar, recusar } from "@/lib/acoes-admin";
 import { exigirUsuario } from "@/lib/auth";
+import { comLimite } from "@/lib/db";
 import { dataHora, dispositivo, haQuanto } from "@/lib/format";
 import { acessosPorDia, listarUsuarios, resumoAcessos, ultimosEventos } from "@/lib/queries-admin";
 
@@ -45,7 +46,10 @@ export default async function PaginaAdmin({ searchParams }: {
     evento: sp.evento && sp.evento in EVENTOS ? sp.evento : undefined,
   };
   const [usuarios, resumo, eventos, porDia] = await Promise.all([
-    listarUsuarios(), resumoAcessos(), ultimosEventos(filtro), acessosPorDia(),
+    comLimite(listarUsuarios(), 15000, "usuários"),
+    comLimite(resumoAcessos(), 15000, "resumo"),
+    comLimite(ultimosEventos(filtro), 15000, "histórico de acessos"),
+    comLimite(acessosPorDia(), 15000, "acessos por dia"),
   ]);
   const pendentes = usuarios.filter((u) => u.status === "pendente");
   const demais = usuarios.filter((u) => u.status !== "pendente");
