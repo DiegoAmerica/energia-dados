@@ -3,6 +3,7 @@
   python -m energia init-db
   python -m energia tarifas [--limpar-orfaos] [--excel previa.xlsx] [--arquivo bruto.csv]
   python -m energia pld [--desde 2021] [--arquivo-horario x.csv] [--arquivo-mensal y.csv]
+  python -m energia bandeiras [--arquivo bruto.csv]
   python -m energia precos data/precos/*.csv
   python -m energia distribuidoras        # lista as que estão sem UF
 """
@@ -29,6 +30,9 @@ def main(argv=None) -> int:
     pl.add_argument("--arquivo-horario")
     pl.add_argument("--arquivo-mensal")
 
+    b = sub.add_parser("bandeiras", help="ETL de bandeiras tarifárias ANEEL (upsert)")
+    b.add_argument("--arquivo", help="usa um CSV bruto em vez da API")
+
     pr = sub.add_parser("precos", help="importa CSV/XLSX de cotações")
     pr.add_argument("arquivos", nargs="+")
 
@@ -47,6 +51,9 @@ def main(argv=None) -> int:
         from energia import pld
         pld.executar(desde=a.desde, arquivo_horario=a.arquivo_horario,
                      arquivo_mensal=a.arquivo_mensal)
+    elif a.cmd == "bandeiras":
+        from energia import bandeiras
+        bandeiras.executar(arquivo_bruto=a.arquivo)
     elif a.cmd == "precos":
         from energia import precos
         precos.importar(*a.arquivos)

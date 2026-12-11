@@ -19,6 +19,8 @@ DB_SCHEMA = os.getenv("DB_SCHEMA") or None
 ANEEL_CKAN = "https://dadosabertos.aneel.gov.br/api/3/action"
 # Dataset "Tarifas de Aplicação das Distribuidoras de Energia Elétrica"
 ANEEL_TARIFAS_RESOURCE_ID = "fcf2906c-7c32-4b9b-a637-054e7a5234f4"
+# Dataset "Bandeiras Tarifárias" (acionamento mensal), o mesmo do extrator_aneel
+ANEEL_BANDEIRAS_RESOURCE_ID = "0591b8f6-fe54-437b-b72b-1aa2efd46e42"
 
 # ----------------------------------------------------------------- CCEE
 CCEE_CKAN = "https://dadosabertos.ccee.org.br/api/3/action"

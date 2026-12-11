@@ -33,3 +33,6 @@ jobs:
           ARGS=""
           if [ -n "${{ inputs.desde }}" ]; then ARGS="--desde ${{ inputs.desde }}"; fi
           PYTHONPATH=src python -m energia pld $ARGS
+      - name: Bandeira tarifária (ANEEL anuncia a do mês seguinte no fim do mês)
+        continue-on-error: true
+        run: PYTHONPATH=src python -m energia bandeiras

@@ -122,6 +122,17 @@ precos_fornecedores = Table(
     Column("atualizado_em", DateTime, nullable=False, default=_agora),
 )
 
+# ------------------------------------------------------------------ BANDEIRAS
+bandeiras = Table(
+    "bandeiras", metadata,
+    Column("competencia", Date, primary_key=True),             # 1º dia do mês
+    Column("bandeira", String(40), nullable=False),            # Verde, Amarela, Vermelha P1...
+    Column("codigo", String(20), nullable=False),              # verde, amarela, vermelha1...
+    Column("adicional", Numeric(10, 2), nullable=False),       # R$/MWh sobre o consumo (cativo)
+    Column("nome_aneel", String(80)),                          # nome como veio da ANEEL
+    Column("atualizado_em", DateTime, nullable=False, default=_agora),
+)
+
 # índices para as consultas do site (vigência das tarifas e PLD por mês)
 Index("ix_tarifas_vigencia", tarifas.c.data_inicio, tarifas.c.data_fim)
 Index("ix_pld_horario_mes", pld_horario.c.mes_referencia, pld_horario.c.submercado)

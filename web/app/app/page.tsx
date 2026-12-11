@@ -12,6 +12,9 @@ import {
 } from "@/lib/queries-reajustes";
 
 import { exigirUsuario } from "@/lib/auth";
+import Link from "next/link";
+import { listarBandeiras } from "@/lib/bandeiras";
+import { corBandeira, mesExtenso } from "@/lib/cores-bandeira";
 
 export const dynamic = "force-dynamic";
 
@@ -47,13 +50,15 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
   const filtro = { dia, tipo, classe, mod, comp };
   const opcoesDist = await distribuidorasComTarifa();
   const dist = sp.dist && opcoesDist.some((o) => o.sigla === sp.dist) ? sp.dist : "";
-  const [porUf, lista, daDist, historico, reaj] = await Promise.all([
+  const [porUf, lista, daDist, historico, reaj, bandeiras] = await Promise.all([
     tarifaPorUF(filtro, est),
     distribuidorasVigentes(filtro, uf),
     dist ? tarifasDaDistribuidora(dist, dia, tipo) : Promise.resolve([]),
     dist ? historicoDistribuidora(dist, classe, mod, tipo, comp) : Promise.resolve([]),
     dist ? listarReajustes(hojeBR(), undefined, dist) : Promise.resolve([]),
+    listarBandeiras().catch(() => []),
   ]);
+  const bandeiraMes = bandeiras.find((b) => b.competencia === `${hojeBR().slice(0, 7)}-01`);
   const infoDist = opcoesDist.find((o) => o.sigla === dist);
   const rotuloDist = (o: { sigla: string; nome: string | null; uf: string | null }) =>
     `${o.nome && !o.nome.startsWith("Cooperativa") && o.nome !== o.sigla ? o.nome : o.sigla}${o.uf ? ` · ${o.uf}` : ""}`;
@@ -85,11 +90,26 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
   return (
     <div className="space-y-4">
       <AbasTarifas ativa="mapa" />
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Tarifas por estado</h1>
-        <p className="text-sm text-muted">
-          {rotulo} · {classe} {mod} · {tipo === "-" ? "convencional" : tipo} · {dataBR(dia)}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Tarifas por estado</h1>
+          <p className="text-sm text-muted">
+            {rotulo} · {classe} {mod} · {tipo === "-" ? "convencional" : tipo} · {dataBR(dia)}
+          </p>
+        </div>
+        {bandeiraMes && (
+          <Link href="/app/bandeiras" title="Ver bandeiras mês a mês"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-[var(--surface-2)] py-1 pl-1 pr-3 text-sm transition hover:border-[var(--ink)]/30">
+            <span className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  style={{ background: corBandeira(bandeiraMes.codigo).cor, color: corBandeira(bandeiraMes.codigo).texto }}>
+              {corBandeira(bandeiraMes.codigo).nome}
+            </span>
+            <span className="text-muted">
+              Bandeira de {mesExtenso(bandeiraMes.competencia).split(" de ")[0]}
+              {bandeiraMes.adicional > 0 && <> · <b className="text-ink num">R$ {num(bandeiraMes.adicional)}</b>/MWh</>}
+            </span>
+          </Link>
+        )}
       </div>
 
       {/* celular: filtros recolhidos */}

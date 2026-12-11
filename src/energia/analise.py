@@ -127,3 +127,24 @@ def ultimas_cotacoes(**filtros) -> pd.DataFrame:
     df = precos(**filtros)
     chave = ["fornecedor", "segmento", "submercado", "tipo_energia", "periodo_inicio", "periodo_fim"]
     return df.sort_values("data_cotacao").groupby(chave, as_index=False).last()
+
+
+def bandeiras(inicio=None, fim=None) -> pd.DataFrame:
+    """Bandeira tarifária mês a mês (adicional em R$/MWh sobre o consumo do cativo).
+
+    >>> an.bandeiras("2024-01", "2026-12")
+    """
+    df = _tipos(db.ler_tabela("bandeiras"), datas=("competencia",), nums=("adicional",))
+    if inicio:
+        df = df[df["competencia"] >= pd.Timestamp(str(inicio)[:7] + "-01")]
+    if fim:
+        df = df[df["competencia"] <= pd.Timestamp(str(fim)[:7] + "-01")]
+    return df.sort_values("competencia").reset_index(drop=True)
+
+
+def bandeira_vigente(em=None) -> dict | None:
+    """Bandeira do mês de `em` (padrão: hoje) como dict, ou None se ainda não publicada."""
+    mes = pd.Timestamp(em or date.today()).to_period("M").to_timestamp()
+    df = bandeiras()
+    linha = df[df["competencia"] == mes]
+    return None if linha.empty else linha.iloc[0].to_dict()
