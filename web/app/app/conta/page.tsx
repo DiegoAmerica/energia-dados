@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import FormSenha from "@/components/FormSenha";
 import { exigirUsuario } from "@/lib/auth";
@@ -24,6 +25,10 @@ export default async function PaginaConta({ searchParams }: { searchParams: Prom
           {u.empresa && <><dt className="text-muted">Empresa</dt><dd>{u.empresa}</dd></>}
           <dt className="text-muted">Perfil</dt><dd>{u.papel === "admin" ? "Administrador" : "Usuário"}</dd>
           <dt className="text-muted">Desde</dt><dd>{dataHora(u.criado_em, true)}</dd>
+          <dt className="text-muted">Termos</dt>
+          <dd>{u.termos_aceite_em ? `aceitos em ${dataHora(u.termos_aceite_em, true)}` : "—"} ·{" "}
+            <Link href="/termos" className="text-azul-claro hover:underline">Termos de Uso</Link> ·{" "}
+            <Link href="/privacidade" className="text-azul-claro hover:underline">Privacidade</Link></dd>
         </dl>
       </section>
       <section className="cartao p-5">

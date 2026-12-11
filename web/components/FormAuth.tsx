@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { entrar, solicitarAcesso, type Estado } from "@/lib/acoes-auth";
+import { aceitarTermos, entrar, solicitarAcesso, type Estado } from "@/lib/acoes-auth";
 
 function CampoSenha({ nome = "senha", rotulo = "Senha", autocomplete = "current-password" }: {
   nome?: string; rotulo?: string; autocomplete?: string;
@@ -76,11 +76,44 @@ export function FormSolicitacao() {
       </label>
       <CampoSenha rotulo="Crie uma senha" autocomplete="new-password" />
       <p className="-mt-2 text-xs text-muted">Mínimo de 8 caracteres, com letras e números.</p>
+      <CaixaAceite />
       <Aviso estado={estado} />
       <button className="btn w-full" disabled={enviando}>{enviando ? "Enviando..." : "Solicitar acesso"}</button>
       <p className="text-center text-sm text-muted">
         Já tem acesso? <Link href="/login" className="font-medium text-azul-claro hover:underline">Entrar</Link>
       </p>
+    </form>
+  );
+}
+
+/** Caixa de aceite dos Termos de Uso e da Política de Privacidade (LGPD). */
+export function CaixaAceite() {
+  return (
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-[var(--surface-2)] p-3 text-sm leading-snug">
+      <input type="checkbox" name="aceite" value="1" required
+             className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[var(--blue)]" />
+      <span className="text-ink-2">
+        Li e aceito os{" "}
+        <Link href="/termos" target="_blank" className="font-medium text-azul-claro underline underline-offset-2">Termos de Uso</Link>
+        {" "}e a{" "}
+        <Link href="/privacidade" target="_blank" className="font-medium text-azul-claro underline underline-offset-2">Política de Privacidade</Link>,
+        {" "}inclusive o tratamento dos meus dados conforme a LGPD.
+      </span>
+    </label>
+  );
+}
+
+export function FormAceite({ proximo }: { proximo: string }) {
+  const [estado, acao, enviando] = useActionState(aceitarTermos, undefined);
+  return (
+    <form action={acao} className="space-y-4">
+      <input type="hidden" name="proximo" value={proximo} />
+      <CaixaAceite />
+      <Aviso estado={estado} />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <button className="btn" disabled={enviando}>{enviando ? "Salvando..." : "Aceitar e continuar"}</button>
+        <a href="/sair" className="btn-ghost">Não aceito, sair</a>
+      </div>
     </form>
   );
 }

@@ -200,3 +200,23 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .flutua, .flutua-2, .borda-viva::before { animation: none; }
 }
+
+/* páginas jurídicas */
+.doc h2 { margin-top: 1.75rem; margin-bottom: .5rem; font-size: 1.05rem; font-weight: 600; color: var(--text); }
+.doc p, .doc li { font-size: .925rem; line-height: 1.7; color: var(--text-2); }
+.doc p + p { margin-top: .6rem; }
+.doc ul { margin-top: .4rem; list-style: disc; padding-left: 1.25rem; }
+.doc li + li { margin-top: .3rem; }
+.doc b { color: var(--text); font-weight: 600; }
+.doc a { color: var(--cyan); text-decoration: underline; text-underline-offset: 2px; }
+.doc table { width: 100%; margin-top: .5rem; font-size: .85rem; border-collapse: collapse; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); color: var(--text-2); }
+.doc th { color: var(--muted); font-weight: 500; }
+@media (max-width: 640px) {
+  .doc thead { display: none; }
+  .doc tr { display: block; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  .doc td { display: block; border: 0; padding: .1rem 0; }
+  .doc td:first-child { color: var(--text); font-weight: 600; }
+  .doc td:nth-child(2)::before { content: "Quando: "; color: var(--muted); }
+  .doc td:nth-child(3)::before { content: "Para quê: "; color: var(--muted); }
+}

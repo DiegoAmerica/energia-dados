@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { sql, T } from "./db";
+import { TERMOS_VERSAO } from "./legal";
 import { COOKIE_SESSAO, DURACAO_SESSAO_DIAS, assinar, verificar, type Sessao } from "./sessao";
 
 const scrypt = promisify(scryptCb) as (s: string, salt: Buffer, len: number) => Promise<Buffer>;
@@ -44,6 +45,7 @@ export type Usuario = {
   id: number; email: string; nome: string; empresa: string | null; senha_hash: string;
   papel: "admin" | "usuario"; status: "pendente" | "ativo" | "bloqueado";
   trocar_senha: boolean; sessao_versao: number; criado_em: string; ultimo_acesso: string | null;
+  termos_versao: string | null; termos_aceite_em: string | null;
 };
 
 export async function usuarioPorEmail(email: string): Promise<Usuario | undefined> {
@@ -85,7 +87,11 @@ export async function exigirUsuario(rota: string, opcoes: { admin?: boolean } = 
   if (!s) redirect(`/login?proximo=${encodeURIComponent(rota)}`);
   const u = await usuarioPorId(s.uid);
   if (!u || u.status !== "ativo" || u.sessao_versao !== s.v) redirect("/sair");
-  if (u.trocar_senha && rota !== "/app/conta") redirect("/app/conta?trocar=1");
+  // termos novos (ou nunca aceitos): aceite antes de qualquer outra tela
+  if (u.termos_versao !== TERMOS_VERSAO && rota !== "/app/aceite") {
+    redirect(`/app/aceite?proximo=${encodeURIComponent(rota)}`);
+  }
+  if (u.trocar_senha && rota !== "/app/conta" && rota !== "/app/aceite") redirect("/app/conta?trocar=1");
   if (opcoes.admin && u.papel !== "admin") redirect("/app");
   // grava o acesso depois de responder: não atrasa a página
   const { ip, ua } = await origem();
@@ -95,7 +101,7 @@ export async function exigirUsuario(rota: string, opcoes: { admin?: boolean } = 
 
 /* ------------------------------------------------------------------ registro de acessos */
 
-async function origem() {
+export async function origem() {
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || null;
   return { ip, ua: h.get("user-agent")?.slice(0, 300) ?? null };

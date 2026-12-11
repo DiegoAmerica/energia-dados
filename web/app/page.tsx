@@ -181,6 +181,10 @@ export default async function Home() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-muted">
           <Logo tamanho={22} />
           <p>Fontes: ANEEL (Dados Abertos) e CCEE (Dados Abertos).{r?.atualizado ? ` Atualizado em ${dataHora(r.atualizado, true)}.` : ""}</p>
+          <nav className="flex gap-4">
+            <Link href="/termos" className="hover:text-ink">Termos de Uso</Link>
+            <Link href="/privacidade" className="hover:text-ink">Privacidade</Link>
+          </nav>
         </div>
       </footer>
     </div>

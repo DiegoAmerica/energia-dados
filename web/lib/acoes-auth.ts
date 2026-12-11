@@ -2,9 +2,10 @@
 import { redirect } from "next/navigation";
 import { sql, T } from "./db";
 import {
-  conferirSenha, falhasRecentes, gerarHash, iniciarSessao, registrarEvento, senhaValida,
+  conferirSenha, falhasRecentes, gerarHash, iniciarSessao, origem, registrarEvento, senhaValida,
   sessaoAtual, usuarioPorEmail, usuarioPorId,
 } from "./auth";
+import { TERMOS_VERSAO } from "./legal";
 
 export type Estado = { erro?: string; ok?: string; campos?: Record<string, string> } | undefined;
 
@@ -48,6 +49,9 @@ export async function solicitarAcesso(_: Estado, form: FormData): Promise<Estado
   const senha = String(form.get("senha") ?? "");
 
   if (nome.length < 2) return { erro: "Informe seu nome.", campos: { nome, empresa, email } };
+  if (form.get("aceite") !== "1") {
+    return { erro: "Para continuar, aceite os Termos de Uso e a Política de Privacidade.", campos: { nome, empresa, email } };
+  }
   if (!emailOk(email)) return { erro: "E-mail inválido.", campos: { nome, empresa, email } };
   const problema = senhaValida(senha);
   if (problema) return { erro: problema, campos: { nome, empresa, email } };
@@ -63,12 +67,16 @@ export async function solicitarAcesso(_: Estado, form: FormData): Promise<Estado
     email === process.env.ADMIN_EMAIL.trim().toLowerCase() && admins === 0;
 
   const hash = await gerarHash(senha);
+  const { ip } = await origem();
   const [novo] = await sql<{ id: number }[]>`
-    INSERT INTO ${T("usuarios")} (email, nome, empresa, senha_hash, papel, status, aprovado_em)
+    INSERT INTO ${T("usuarios")} (email, nome, empresa, senha_hash, papel, status, aprovado_em,
+                                  termos_versao, termos_aceite_em, termos_aceite_ip)
     VALUES (${email}, ${nome}, ${empresa || null}, ${hash},
             ${ehDono ? "admin" : "usuario"}, ${ehDono ? "ativo" : "pendente"},
-            ${ehDono ? sql`now()` : null})
+            ${ehDono ? sql`now()` : null}, ${TERMOS_VERSAO}, now(), ${ip})
     RETURNING id`;
+  await registrarEvento("aceite_termos", { usuario_id: novo.id, email, rota: "/solicitar-acesso",
+    detalhe: `versão ${TERMOS_VERSAO}` });
   await registrarEvento("solicitacao", { usuario_id: novo.id, email, rota: "/solicitar-acesso",
     detalhe: ehDono ? "admin inicial" : empresa || undefined });
 
@@ -101,4 +109,20 @@ export async function trocarSenha(_: Estado, form: FormData): Promise<Estado> {
   await registrarEvento("admin", { usuario_id: u.id, email: u.email, rota: "/app/conta", detalhe: "trocou a própria senha" });
   if (u.trocar_senha) redirect("/app");
   return { ok: "Senha alterada." };
+}
+
+/** Aceite dos termos/política (nova versão ou conta antiga sem aceite). */
+export async function aceitarTermos(_: Estado, form: FormData): Promise<Estado> {
+  const s = await sessaoAtual();
+  const u = s ? await usuarioPorId(s.uid) : undefined;
+  if (!u || u.status !== "ativo") return { erro: "Sessão expirada. Entre de novo." };
+  if (form.get("aceite") !== "1") return { erro: "Marque a caixa para aceitar e continuar." };
+  const { ip } = await origem();
+  await sql`
+    UPDATE ${T("usuarios")}
+    SET termos_versao = ${TERMOS_VERSAO}, termos_aceite_em = now(), termos_aceite_ip = ${ip}
+    WHERE id = ${u.id}`;
+  await registrarEvento("aceite_termos", { usuario_id: u.id, email: u.email, rota: "/app/aceite",
+    detalhe: `versão ${TERMOS_VERSAO}` });
+  redirect(destinoSeguro(String(form.get("proximo") ?? "")));
 }

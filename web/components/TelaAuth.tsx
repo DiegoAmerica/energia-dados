@@ -18,6 +18,10 @@ export default function TelaAuth({ titulo, subtitulo, children }: {
           {children}
         </div>
       </main>
+      <footer className="relative z-10 flex justify-center gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-xs text-muted">
+        <Link href="/termos" className="hover:text-ink">Termos de Uso</Link>
+        <Link href="/privacidade" className="hover:text-ink">Política de Privacidade</Link>
+      </footer>
     </div>
   );
 }
