@@ -27,7 +27,7 @@ export async function listarReajustes(hoje: string, usuarioId?: number, sigla?: 
     fut AS (
       SELECT distribuidora, min(data_inicio) AS prox
       FROM ${T("tarifas")} WHERE tipo_tarifa = '-' AND data_inicio > ${hoje} GROUP BY 1)
-    SELECT v.distribuidora AS sigla, d.nome, d.uf, d.submercado,
+    SELECT v.distribuidora AS sigla, coalesce(dp.para, d.nome) AS nome, d.uf, d.submercado,
            v.ini AS ultimo, f.prox AS publicado,
            coalesce(f.prox, v.fim + 1) AS previsto,
            (coalesce(f.prox, v.fim + 1) - ${hoje}::date)::int AS dias,
@@ -37,6 +37,7 @@ export async function listarReajustes(hoje: string, usuarioId?: number, sigla?: 
                        : sql`false`} AS seguida
     FROM vig v
     JOIN ${T("distribuidoras")} d ON d.sigla = v.distribuidora
+    LEFT JOIN ${T("distribuidoras_depara")} dp ON dp.de = v.distribuidora
     LEFT JOIN fut f ON f.distribuidora = v.distribuidora
     LEFT JOIN LATERAL (
       SELECT (t.tusd_encargos_fp + t.te_fp)::float AS v FROM ${T("tarifas")} t
@@ -48,16 +49,17 @@ export async function listarReajustes(hoje: string, usuarioId?: number, sigla?: 
         AND t.mod_tarifaria = 'Verde' AND t.data_fim < v.ini
       ORDER BY t.data_fim DESC LIMIT 1) anterior ON true
     WHERE true ${sigla ? sql`AND v.distribuidora = ${sigla}` : sql``}
-    ORDER BY dias, d.nome`;
+    ORDER BY dias, coalesce(dp.para, d.nome)`;
 }
 
 export type OpcaoDistribuidora = { sigla: string; nome: string | null; uf: string | null };
 
 async function _distribuidorasComTarifa(): Promise<OpcaoDistribuidora[]> {
   return sql<OpcaoDistribuidora[]>`
-    SELECT d.sigla, d.nome, d.uf FROM ${T("distribuidoras")} d
+    SELECT d.sigla, coalesce(dp.para, d.nome) AS nome, d.uf FROM ${T("distribuidoras")} d
+    LEFT JOIN ${T("distribuidoras_depara")} dp ON dp.de = d.sigla
     WHERE EXISTS (SELECT 1 FROM ${T("tarifas")} t WHERE t.distribuidora = d.sigla AND t.tipo_tarifa = '-')
-    ORDER BY coalesce(d.nome, d.sigla)`;
+    ORDER BY upper(coalesce(dp.para, d.nome, d.sigla))`;
 }
 
 export type LinhaVigente = {

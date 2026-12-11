@@ -50,10 +50,11 @@ export type LinhaDistribuidora = {
 async function _distribuidorasVigentes(f: FiltroTarifa, uf?: string) {
   const col = sql(f.comp);
   return sql<LinhaDistribuidora[]>`
-    SELECT t.distribuidora, d.nome, d.uf, t.data_inicio, t.data_fim,
+    SELECT t.distribuidora, coalesce(dp.para, d.nome) AS nome, d.uf, t.data_inicio, t.data_fim,
            ${sql(Object.keys(COMPONENTES).map((c) => `t.${c}`))}
     FROM ${T("tarifas")} t
     LEFT JOIN ${T("distribuidoras")} d ON d.sigla = t.distribuidora
+    LEFT JOIN ${T("distribuidoras_depara")} dp ON dp.de = t.distribuidora
     WHERE t.data_inicio <= ${f.dia} AND t.data_fim >= ${f.dia}
       AND t.tipo_tarifa = ${f.tipo} AND t.classe_tensao = ${f.classe}
       AND t.mod_tarifaria = ${f.mod}
