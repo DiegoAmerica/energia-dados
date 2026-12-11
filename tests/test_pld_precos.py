@@ -65,6 +65,18 @@ def test_importar_precos(engine, tmp_path):
     assert set(df.tipo_energia) == {"CONV", "I50", "I100"}
     assert df[df.fornecedor == "Alfa"].preco.tolist() == [245.9, 289.5]
     assert len(analise.ultimas_cotacoes(submercado="SE/CO")) == 2
+    assert set(df.segmento) == {"atacado"}
+
+
+def test_atacado_e_varejo_nao_se_sobrescrevem(engine, tmp_path):
+    arq = tmp_path / "cot.csv"
+    arq.write_text(
+        "data_cotacao;fornecedor;segmento;submercado;tipo_energia;produto;preco\n"
+        "11/12/2026;Alfa;Atacadista;SE;CONV;2027;230\n"
+        "11/12/2026;Alfa;Varejista;SE;CONV;2027;258\n", encoding="utf-8")
+    precos.importar(arq)
+    df = analise.precos()
+    assert sorted(zip(df.segmento, df.preco)) == [("atacado", 230.0), ("varejo", 258.0)]
 
 
 def test_precos_erro_aponta_linha(tmp_path):

@@ -99,11 +99,11 @@ def pld_mensal(submercado=None) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- preços
-def precos(fornecedor=None, submercado=None, tipo_energia=None) -> pd.DataFrame:
+def precos(fornecedor=None, submercado=None, tipo_energia=None, segmento=None) -> pd.DataFrame:
     df = db.ler_tabela("precos_fornecedores")
     df = _tipos(df, datas=["data_cotacao", "periodo_inicio", "periodo_fim"], nums=["preco"])
     for col, val in [("fornecedor", fornecedor), ("submercado", submercado),
-                     ("tipo_energia", tipo_energia)]:
+                     ("tipo_energia", tipo_energia), ("segmento", segmento)]:
         if val:
             df = df[df[col].isin(val if isinstance(val, (list, tuple)) else [val])]
     return df.sort_values("data_cotacao").reset_index(drop=True)
@@ -112,5 +112,5 @@ def precos(fornecedor=None, submercado=None, tipo_energia=None) -> pd.DataFrame:
 def ultimas_cotacoes(**filtros) -> pd.DataFrame:
     """Cotação mais recente de cada fornecedor × submercado × tipo × período."""
     df = precos(**filtros)
-    chave = ["fornecedor", "submercado", "tipo_energia", "periodo_inicio", "periodo_fim"]
+    chave = ["fornecedor", "segmento", "submercado", "tipo_energia", "periodo_inicio", "periodo_fim"]
     return df.sort_values("data_cotacao").groupby(chave, as_index=False).last()

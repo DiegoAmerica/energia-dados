@@ -92,24 +92,24 @@ export async function pldUltimoDia(): Promise<{ data: string; submercado: string
 /* ------------------------------------------------------------------ preços */
 
 export type Cotacao = {
-  data_cotacao: string; fornecedor: string; submercado: string; tipo_energia: string;
+  data_cotacao: string; fornecedor: string; segmento: string; submercado: string; tipo_energia: string;
   periodo_inicio: string; periodo_fim: string; produto: string; preco: number;
   flexibilidade: string | null; modulacao: string | null; validade: string | null;
   origem: string | null; observacao: string | null;
 };
 
-export async function opcoesPrecos(): Promise<{ submercado: string; tipo_energia: string; n: number }[]> {
+export async function opcoesPrecos(): Promise<{ segmento: string; submercado: string; tipo_energia: string; n: number }[]> {
   return sql`
-    SELECT submercado, tipo_energia, count(*)::int AS n
-    FROM ${T("precos_fornecedores")} GROUP BY 1, 2 ORDER BY 1, 2`;
+    SELECT segmento, submercado, tipo_energia, count(*)::int AS n
+    FROM ${T("precos_fornecedores")} GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`;
 }
 
-export async function cotacoes(sub: string, tipo: string, dias: number): Promise<Cotacao[]> {
+export async function cotacoes(segmento: string, sub: string, tipo: string, dias: number): Promise<Cotacao[]> {
   return sql<Cotacao[]>`
-    SELECT data_cotacao, fornecedor, submercado, tipo_energia, periodo_inicio, periodo_fim,
+    SELECT data_cotacao, fornecedor, segmento, submercado, tipo_energia, periodo_inicio, periodo_fim,
            produto, preco, flexibilidade, modulacao, validade, origem, observacao
     FROM ${T("precos_fornecedores")}
-    WHERE submercado = ${sub} AND tipo_energia = ${tipo}
+    WHERE segmento = ${segmento} AND submercado = ${sub} AND tipo_energia = ${tipo}
       AND data_cotacao >= (SELECT max(data_cotacao) FROM ${T("precos_fornecedores")})
                           - ${dias}::int
     ORDER BY data_cotacao`;

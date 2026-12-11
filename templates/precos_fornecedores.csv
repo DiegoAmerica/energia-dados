@@ -1,4 +1,4 @@
-data_cotacao;fornecedor;submercado;tipo_energia;produto;periodo_inicio;periodo_fim;preco;flexibilidade;modulacao;validade;origem;observacao
-2026-12-11;Fornecedor Exemplo;SE/CO;CONV;2027;;;245,90;+-10%;flat;até 17h;email;exemplo, apague esta linha
-2026-12-11;Fornecedor Exemplo;SE/CO;I50;2027-2030;;;289,50;+-10%;flat;até 17h;email;exemplo, apague esta linha
-2026-12-11;Fornecedor Exemplo;SE/CO;CONV;jan/27;;;198,00;;flat;até 17h;email;exemplo, apague esta linha
+data_cotacao;fornecedor;segmento;submercado;tipo_energia;produto;periodo_inicio;periodo_fim;preco;flexibilidade;modulacao;validade;origem;observacao
+2026-12-11;Fornecedor Exemplo;atacado;SE/CO;CONV;2027;;;245,90;+-10%;flat;até 17h;email;exemplo, apague esta linha
+2026-12-11;Fornecedor Exemplo;varejo;SE/CO;I50;2027-2030;;;289,50;+-100%;flat;até 17h;email;exemplo, apague esta linha
+2026-12-11;Fornecedor Exemplo;atacado;SE/CO;CONV;jan/27;;;198,00;;flat;até 17h;email;exemplo, apague esta linha

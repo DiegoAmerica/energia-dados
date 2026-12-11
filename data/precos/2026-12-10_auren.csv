@@ -1,0 +1,99 @@
+data_cotacao;fornecedor;segmento;submercado;tipo_energia;produto;preco;flexibilidade;origem;observacao
+2026-12-10;AUREN;atacado;N;CONV;dez/26;80.32;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;NE;CONV;dez/26;77.31;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;S;CONV;dez/26;80.32;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;SE/CO;CONV;dez/26;80.32;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;N;CONV;2027;219.33;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2027;201.66;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2027;238.8;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2027;231.78;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;2028;250.05;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2028;241.96;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2028;266.06;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2028;260.04;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;2029;228.91;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2029;227.91;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2029;242.97;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2029;236.94;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;2030;223.89;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2030;225.9;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2030;238.95;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2030;230.92;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;2031;211.84;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2031;211.84;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2031;224.9;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2031;216.86;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;1S27;153.45;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;1S27;148.43;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;1S27;185.58;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;1S27;178.55;;whatsapp;
+2026-12-10;AUREN;atacado;N;CONV;2S27;284.13;;whatsapp;
+2026-12-10;AUREN;atacado;NE;CONV;2S27;254.01;;whatsapp;
+2026-12-10;AUREN;atacado;S;CONV;2S27;291.16;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2S27;284.13;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;dez/26;108.43;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;NE;I50;dez/26;105.42;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;S;I50;dez/26;108.43;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;SE/CO;I50;dez/26;108.43;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;N;I50;2027;247.44;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2027;229.77;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2027;266.92;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2027;259.89;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;2028;278.16;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2028;270.08;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2028;294.17;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2028;288.15;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;2029;257.02;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2029;256.02;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2029;271.08;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2029;265.06;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;2030;252.0;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2030;254.01;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2030;267.06;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2030;259.03;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;2031;239.96;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2031;239.96;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2031;253.01;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2031;244.98;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;1S27;181.56;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;1S27;176.54;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;1S27;213.69;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;1S27;206.66;;whatsapp;
+2026-12-10;AUREN;atacado;N;I50;2S27;312.24;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I50;2S27;282.12;;whatsapp;
+2026-12-10;AUREN;atacado;S;I50;2S27;319.27;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I50;2S27;312.24;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;dez/26;256.02;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;NE;I100;dez/26;253.01;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;S;I100;dez/26;256.02;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;SE/CO;I100;dez/26;256.02;;whatsapp;tabela original: 2026 (saldo do ano = dez/26)
+2026-12-10;AUREN;atacado;N;I100;2027;395.03;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2027;377.36;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2027;414.5;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2027;407.48;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;2028;425.75;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2028;417.66;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2028;441.76;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2028;435.74;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;2029;404.61;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2029;403.61;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2029;418.67;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2029;412.64;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;2030;399.59;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2030;401.6;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2030;414.65;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2030;406.62;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;2031;392.56;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2031;392.56;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2031;405.62;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2031;397.58;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;1S27;329.15;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;1S27;324.13;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;1S27;361.28;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;1S27;354.25;;whatsapp;
+2026-12-10;AUREN;atacado;N;I100;2S27;459.83;;whatsapp;
+2026-12-10;AUREN;atacado;NE;I100;2S27;429.71;;whatsapp;
+2026-12-10;AUREN;atacado;S;I100;2S27;466.86;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;I100;2S27;459.83;;whatsapp;
+2026-12-10;AUREN;atacado;SE/CO;CONV;2027-2028;245.93;;whatsapp;preço médio de longo prazo (A+1 até A+2)
+2026-12-10;AUREN;atacado;SE/CO;CONV;2027-2031;235.32;;whatsapp;preço médio de longo prazo (A+1 até A+5)

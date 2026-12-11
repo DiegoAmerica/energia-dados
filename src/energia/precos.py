@@ -12,6 +12,7 @@ Colunas do CSV (separador ; ou ,):
   fornecedor     obrigatória
   submercado     obrigatória  SE/CO, S, NE, N (aceita "Sudeste", "SE"...)
   tipo_energia   obrigatória  CONV, I50, I100, I0, CQ5... (aceita "Convencional", "Incentivada 50%")
+  segmento       opcional     atacado (padrão) ou varejo (aceita "atacadista", "varejista")
   produto        ou periodo_inicio/periodo_fim:  "2027", "2027-03", "mar/27", "1T27", "Q1 2027",
                  "1S27", "2027-2030"
   preco          obrigatória  R$/MWh (aceita "R$ 245,90")
@@ -28,7 +29,7 @@ from energia import db
 from energia.pld import _sub
 
 OBRIGATORIAS = ["data_cotacao", "fornecedor", "submercado", "tipo_energia", "preco"]
-OPCIONAIS = ["produto", "periodo_inicio", "periodo_fim", "flexibilidade", "modulacao",
+OPCIONAIS = ["segmento", "produto", "periodo_inicio", "periodo_fim", "flexibilidade", "modulacao",
              "validade", "origem", "observacao"]
 
 MESES = {m: i for i, m in enumerate(
@@ -85,6 +86,15 @@ def _tipo(v: str) -> str:
     return t
 
 
+def _segmento(v) -> str:
+    t = str(v).strip().lower() if v is not None and str(v).strip() and str(v) != "nan" else "atacado"
+    if t.startswith("varej"):
+        return "varejo"
+    if t.startswith("atac"):
+        return "atacado"
+    raise ValueError(f"segmento inválido: {v!r} (use atacado ou varejo)")
+
+
 def _preco(v) -> float:
     s = re.sub(r"[^\d,.\-]", "", str(v))
     if "," in s:
@@ -121,6 +131,7 @@ def normalizar(df: pd.DataFrame) -> pd.DataFrame:
             linhas.append({
                 "data_cotacao": pd.to_datetime(r["data_cotacao"], dayfirst="/" in str(r["data_cotacao"])).date(),
                 "fornecedor": str(r["fornecedor"]).strip(),
+                "segmento": _segmento(r["segmento"]),
                 "submercado": sub,
                 "tipo_energia": _tipo(r["tipo_energia"]),
                 "periodo_inicio": ini.date(), "periodo_fim": fim.date(),

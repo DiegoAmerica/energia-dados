@@ -12,6 +12,7 @@ const TIPOS: Record<string, string> = {
   CONV: "Convencional", I50: "Incentivada 50%", I100: "Incentivada 100%", I0: "Incentivada 0%", CQ5: "CQ5",
 };
 const JANELAS = ["30", "60", "90", "180", "365"];
+const SEGMENTOS: Record<string, string> = { atacado: "Atacado", varejo: "Varejo" };
 
 export default async function PaginaPrecos({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await exigirUsuario("/app/precos");
@@ -22,13 +23,16 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
                   texto="Envie as cotações para o Claude, salve o CSV em data/precos/ e faça push." />;
   }
 
-  const subs = [...new Set(opcoes.map((o) => o.submercado))];
+  const segmentos = [...new Set(opcoes.map((o) => o.segmento))].sort();
+  const segmento = sp.seg && segmentos.includes(sp.seg) ? sp.seg : segmentos.includes("atacado") ? "atacado" : segmentos[0];
+  const doSeg = opcoes.filter((o) => o.segmento === segmento);
+  const subs = [...new Set(doSeg.map((o) => o.submercado))];
   const sub = sp.sub && subs.includes(sp.sub) ? sp.sub : subs.includes("SE/CO") ? "SE/CO" : subs[0];
-  const tipos = opcoes.filter((o) => o.submercado === sub).map((o) => o.tipo_energia);
+  const tipos = doSeg.filter((o) => o.submercado === sub).map((o) => o.tipo_energia);
   const tipo = sp.tipo && tipos.includes(sp.tipo) ? sp.tipo : tipos.includes("CONV") ? "CONV" : tipos[0];
   const janela = sp.dias && JANELAS.includes(sp.dias) ? sp.dias : "60";
 
-  const [lista, mensal] = await Promise.all([cotacoes(sub, tipo, Number(janela)), pldMensal()]);
+  const [lista, mensal] = await Promise.all([cotacoes(segmento, sub, tipo, Number(janela)), pldMensal()]);
 
   // última cotação de cada fornecedor × produto
   const chave = (c: Cotacao) => `${c.fornecedor}|${c.produto}`;
@@ -52,11 +56,16 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Preços de fornecedores</h1>
-        <p className="text-sm text-muted">{NOME_SUB[sub] ?? sub} · {TIPOS[tipo] ?? tipo} · R$/MWh</p>
+        <p className="text-sm text-muted">
+          {SEGMENTOS[segmento] ?? segmento} · {NOME_SUB[sub] ?? sub} · {TIPOS[tipo] ?? tipo} · R$/MWh
+        </p>
       </div>
 
       <section className="cartao p-4">
         <Filtros campos={[
+          ...(segmentos.length > 1 ? [{ tipo: "chips" as const, nome: "seg", rotulo: "Segmento", valor: segmento,
+            limpa: ["sub", "tipo", "produto"],
+            opcoes: segmentos.map((g) => ({ valor: g, rotulo: SEGMENTOS[g] ?? g })) }] : []),
           { tipo: "chips", nome: "sub", rotulo: "Submercado", valor: sub, limpa: ["tipo", "produto"],
             opcoes: subs.map((s) => ({ valor: s, rotulo: NOME_SUB[s] ?? s })) },
           { tipo: "chips", nome: "tipo", rotulo: "Tipo de energia", valor: tipo, limpa: ["produto"],
@@ -77,7 +86,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
                 const ord = melhor(p);
                 const top = ord[0];
                 return (
-                  <a key={p} href={`?${new URLSearchParams({ sub, tipo, dias: janela, produto: p })}#evolucao`}
+                  <a key={p} href={`?${new URLSearchParams({ seg: segmento, sub, tipo, dias: janela, produto: p })}#evolucao`}
                      className={`cartao min-w-[44%] snap-start p-3 md:min-w-0 ${p === produto ? "ring-2 ring-ciano" : ""}`}>
                     <p className="rotulo">{p}</p>
                     <p className="text-2xl font-semibold num">{num(top.preco)}</p>

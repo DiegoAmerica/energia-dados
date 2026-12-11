@@ -1,0 +1,217 @@
+data_cotacao;fornecedor;segmento;submercado;tipo_energia;produto;preco;flexibilidade;origem;observacao
+2026-12-11;SEMPER;atacado;N;CONV;dez/26;80;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;dez/26;108;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;dez/26;75;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;dez/26;103;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;dez/26;83;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;dez/26;111;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;dez/26;80;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;dez/26;108;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;jan/27;110;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;jan/27;136;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;jan/27;110;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;jan/27;136;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;jan/27;117;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;jan/27;143;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;jan/27;110;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;jan/27;136;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;fev/27;135;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;fev/27;161;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;fev/27;145;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;fev/27;171;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;fev/27;152;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;fev/27;178;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;fev/27;145;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;fev/27;171;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;mar/27;145;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;mar/27;171;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;mar/27;150;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;mar/27;176;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;mar/27;182;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;mar/27;208;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;mar/27;175;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;mar/27;201;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;1T27;130;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;1T27;156;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;1T27;135;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;1T27;161;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;1T27;151;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;1T27;177;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;1T27;144;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;1T27;170;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2T27;192;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2T27;218;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2T27;189;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2T27;215;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2T27;217;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2T27;243;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2T27;210;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2T27;236;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2S27;273;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2S27;299;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2S27;273;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2S27;299;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2S27;280;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2S27;306;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2S27;273;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2S27;299;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2027;218;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2027;244;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2027;218;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2027;244;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2027;233;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2027;259;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2027;226;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2027;252;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2028;248;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2028;274;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2028;248;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2028;274;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2028;263;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2028;289;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2028;258;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2028;284;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2029;230;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2029;257;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2029;230;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2029;257;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2029;243;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2029;270;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2029;240;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2029;267;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2030;226;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2030;254;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2030;228;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2030;256;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2030;236;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2030;264;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2030;233;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2030;261;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2031;200;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2031;228;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2031;200;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2031;228;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2031;208;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2031;236;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2031;205;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2031;233;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2032;195;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2032;223;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2032;195;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2032;223;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2032;203;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2032;231;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2032;200;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2032;228;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2033;175;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2033;203;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2033;175;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2033;203;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2033;183;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2033;211;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2033;180;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2033;208;;imagem;
+2026-12-11;SEMPER;atacado;N;CONV;2034;165;;imagem;
+2026-12-11;SEMPER;atacado;N;I50;2034;191;;imagem;
+2026-12-11;SEMPER;atacado;NE;CONV;2034;165;;imagem;
+2026-12-11;SEMPER;atacado;NE;I50;2034;191;;imagem;
+2026-12-11;SEMPER;atacado;S;CONV;2034;171;;imagem;
+2026-12-11;SEMPER;atacado;S;I50;2034;197;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;CONV;2034;170;;imagem;
+2026-12-11;SEMPER;atacado;SE/CO;I50;2034;196;;imagem;
+2026-12-11;SEMPER;varejo;N;CONV;dez/26;112;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;dez/26;140;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;dez/26;107;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;dez/26;135;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;dez/26;115;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;dez/26;143;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;dez/26;112;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;dez/26;140;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;1T27;162;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;1T27;188;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;1T27;167;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;1T27;193;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;1T27;183;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;1T27;209;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;1T27;176;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;1T27;202;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2T27;224;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2T27;250;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2T27;221;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2T27;247;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2T27;249;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2T27;275;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2T27;242;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2T27;268;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2S27;305;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2S27;331;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2S27;305;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2S27;331;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2S27;312;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2S27;338;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2S27;305;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2S27;331;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2027;250;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2027;276;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2027;250;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2027;276;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2027;265;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2027;291;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2027;258;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2027;284;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2028;280;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2028;306;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2028;280;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2028;306;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2028;295;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2028;321;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2028;290;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2028;316;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2029;262;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2029;289;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2029;262;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2029;289;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2029;275;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2029;302;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2029;272;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2029;299;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2030;258;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2030;286;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2030;260;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2030;288;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2030;268;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2030;296;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2030;265;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2030;293;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2031;232;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2031;260;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2031;232;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2031;260;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2031;240;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2031;268;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2031;237;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2031;265;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2032;227;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2032;255;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2032;227;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2032;255;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2032;235;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2032;263;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2032;232;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2032;260;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2033;207;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2033;235;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2033;207;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2033;235;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2033;215;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2033;243;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2033;212;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2033;240;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;CONV;2034;197;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;N;I50;2034;223;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;CONV;2034;197;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;NE;I50;2034;223;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;CONV;2034;203;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;S;I50;2034;229;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;CONV;2034;202;+-100%;imagem;sem encargos (não inclusos)
+2026-12-11;SEMPER;varejo;SE/CO;I50;2034;228;+-100%;imagem;sem encargos (não inclusos)

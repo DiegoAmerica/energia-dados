@@ -85,6 +85,7 @@ precos_fornecedores = Table(
     "precos_fornecedores", metadata,
     Column("data_cotacao", Date, primary_key=True),
     Column("fornecedor", String(80), primary_key=True),
+    Column("segmento", String(20), primary_key=True),          # atacado / varejo
     Column("submercado", String(5), primary_key=True),
     Column("tipo_energia", String(20), primary_key=True),    # CONV, I50, I100, I0, CQ5...
     Column("periodo_inicio", Date, primary_key=True),
