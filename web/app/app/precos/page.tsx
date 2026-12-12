@@ -1,3 +1,4 @@
+import Atualizacao from "@/components/Atualizacao";
 import Filtros from "@/components/Filtros";
 import GraficoPrecos from "@/components/GraficoPrecos";
 import { Vazio } from "@/components/ui";
@@ -76,6 +77,7 @@ export default async function PaginaPrecos({ searchParams }: { searchParams: Pro
         <p className="text-sm text-muted">
           {SEGMENTOS[segmento] ?? segmento} · {anoVigente} a {anoVigente + 4} · R$/MWh
         </p>
+        <div className="mt-1.5"><Atualizacao fonte="precos" /></div>
       </div>
 
       <section className="cartao p-4">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Atualizacao from "@/components/Atualizacao";
 import Link from "next/link";
 import AbasTarifas from "@/components/AbasTarifas";
 import Filtros from "@/components/Filtros";
@@ -72,6 +73,7 @@ export default async function PaginaTributos({ searchParams }: { searchParams: S
               ? "PIS/COFINS efetivo de cada distribuidora, mês a mês, e a CBS que o substitui na reforma tributária."
               : "ICMS sobre a energia por estado e classe de consumo, e o IBS que o substitui na reforma tributária."}
           </p>
+          <div className="mt-1.5"><Atualizacao fonte="tributos" /></div>
         </div>
         <div className="flex gap-2">{abaLink("pis", "PIS/COFINS · CBS")}{abaLink("icms", "ICMS · IBS")}</div>
       </div>

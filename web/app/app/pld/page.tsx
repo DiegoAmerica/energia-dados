@@ -1,3 +1,4 @@
+import Atualizacao from "@/components/Atualizacao";
 import Filtros from "@/components/Filtros";
 import { PerfilHorario, PldHeatmap, PldMensal } from "@/components/GraficosPld";
 import { Kpi, Vazio } from "@/components/ui";
@@ -33,6 +34,7 @@ export default async function PaginaPld({ searchParams }: { searchParams: Promis
       <div>
         <h1 className="text-2xl font-bold tracking-tight">PLD</h1>
         <p className="text-sm text-muted">Preço de Liquidação das Diferenças · R$/MWh · fonte CCEE</p>
+        <div className="mt-1.5"><Atualizacao fonte="pld" /></div>
       </div>
 
       <section>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotaoRedefinirSenha, FormCriarUsuario, GraficoAcessos } from "@/components/AdminClient";
+import PainelPipelines from "@/components/PainelPipelines";
 import { Kpi } from "@/components/ui";
 import { alternarAdmin, alternarBloqueio, aprovar, recusar } from "@/lib/acoes-admin";
 import { exigirUsuario } from "@/lib/auth";
@@ -149,6 +150,9 @@ export default async function PaginaAdmin({ searchParams }: {
           </section>
         </div>
       </div>
+
+      {/* ------------------------------------------------ pipelines */}
+      <PainelPipelines />
 
       {/* ------------------------------------------------ acessos */}
       <section id="acessos" className="cartao scroll-mt-20 p-4">

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Atualizacao from "@/components/Atualizacao";
 import AbasTarifas from "@/components/AbasTarifas";
 import Filtros from "@/components/Filtros";
 import { Kpi, Vazio } from "@/components/ui";
@@ -77,6 +78,7 @@ export default async function PaginaBandeiras({ searchParams }: {
         <p className="text-sm text-muted">
           Adicional que o consumidor cativo paga na TE, em R$/MWh sobre todo o consumo. Fonte: ANEEL.
         </p>
+        <div className="mt-1.5"><Atualizacao fonte="bandeiras" /></div>
       </div>
 
       {/* bandeira do mês vigente */}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Atualizacao from "@/components/Atualizacao";
 import AbasTarifas from "@/components/AbasTarifas";
 import AvisosPush from "@/components/AvisosPush";
 import Filtros from "@/components/Filtros";
@@ -52,6 +53,7 @@ export default async function PaginaReajustes({ searchParams }: {
         <p className="text-sm text-muted">
           Data de aniversário de cada contrato: fim da vigência atual (ou a nova vigência, se a ANEEL já publicou).
         </p>
+        <div className="mt-1.5"><Atualizacao fonte="tarifas" /></div>
       </div>
 
       <AvisosPush chavePublica={process.env.VAPID_PUBLIC_KEY ?? ""} seguidas={seguidas} />

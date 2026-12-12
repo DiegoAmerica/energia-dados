@@ -1,3 +1,4 @@
+import Atualizacao from "@/components/Atualizacao";
 import AbasTarifas from "@/components/AbasTarifas";
 import Filtros, { type CampoFiltro } from "@/components/Filtros";
 import GraficoHistorico from "@/components/GraficoHistorico";
@@ -97,6 +98,7 @@ export default async function PaginaTarifas({ searchParams }: { searchParams: SP
           <p className="text-sm text-muted">
             {rotulo} · {classe} {mod} · {tipo === "-" ? "convencional" : tipo} · {dataBR(dia)}
           </p>
+          <div className="mt-1.5"><Atualizacao fonte="tarifas" /></div>
         </div>
         {bandeiraMes && (
           <Link href="/app/bandeiras" title="Ver bandeiras mês a mês"
